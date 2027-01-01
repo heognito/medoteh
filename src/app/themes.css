@@ -1,0 +1,156 @@
+/*
+ * 画面のテーマ（ADR-0020）。色は light-dark() の順に、明るいときと暗いときの値を書く。
+ *
+ * - 文字とその地の色の対比は 4.5:1 以上にする。tests/e2e/display.spec.ts が全部の組を調べる。
+ * - morning、evening、extra は、朝、夕、必要なときの薬の色。記録では、受診に morning、自己購入に extra を使う。
+ * - icon- で始まる色は、アプリのアイコンの地、左右のページ、m の字（ADR-0021）。変えたら `npm run icons` で画像を作り直す。
+ * - 書体のファイルは scripts/copy-fonts.ts が用意する。太さを足すときは、そちらも変える。
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-appearance="light"] {
+  color-scheme: light;
+}
+
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+}
+
+/* あさやけ。朝の山吹色と夕の珊瑚色を、面で大きく使う。 */
+[data-theme="asayake"] {
+  --ground: light-dark(#ffffff, #13162c);
+  --bar: light-dark(#ffffff, #13162c);
+  --ink: light-dark(#232a5c, #eceefe);
+  --sub: light-dark(#626780, #a9aeca);
+  --line: light-dark(#d5d7e4, #30355a);
+  --primary: light-dark(#232a5c, #c3c8f2);
+  --on-primary: light-dark(#ffffff, #1a1f45);
+  --morning: light-dark(#ffd15c, #483a10);
+  --on-morning: light-dark(#232a5c, #ffdc85);
+  --evening: light-dark(#f58f6c, #65301f);
+  --on-evening: light-dark(#1d2350, #ffc4ae);
+  --extra: light-dark(#c3c8f2, #2f3668);
+  --on-extra: light-dark(#232a5c, #dfe2ff);
+  --notice: light-dark(#ffd9cc, #6b2a18);
+  --on-notice: light-dark(#8a2408, #ffd9cc);
+  --danger: light-dark(#a32c0c, #ff9f80);
+  --field: light-dark(#f0f1fa, #1e2242);
+  --field-line: light-dark(#737899, #7f86b3);
+  --icon-ground: light-dark(#ffd15c, #2f3668);
+  --icon-left: light-dark(#232a5c, #ffd15c);
+  --icon-right: light-dark(#ca4d2b, #f58f6c);
+  --icon-letter: light-dark(#ffffff, #13162c);
+  --field-radius: 14px;
+  --button-radius: 28px;
+  --tile-radius: 16px;
+  --panel-radius: 20px;
+  --body-font: "Zen Maru Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --cover-font: "Yusei Magic", var(--body-font);
+  --heading-font: "Zen Maru Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --heading-weight: 900;
+}
+
+/* すみいろ。白と黒に、青を 1 色だけ使う。 */
+[data-theme="sumiiro"] {
+  --ground: light-dark(#ffffff, #0d0f13);
+  --bar: light-dark(#ffffff, #0d0f13);
+  --ink: light-dark(#0f1218, #f3f4f7);
+  --sub: light-dark(#565c68, #a2a8b5);
+  --line: light-dark(#d9dce2, #2d313a);
+  --primary: light-dark(#0f1218, #f3f4f7);
+  --on-primary: light-dark(#ffffff, #0d0f13);
+  --morning: light-dark(#eceef2, #20242c);
+  --on-morning: light-dark(#0f1218, #f3f4f7);
+  --evening: light-dark(#1f3fff, #3a55f5);
+  --on-evening: #ffffff;
+  --extra: light-dark(#ffffff, #0d0f13);
+  --on-extra: light-dark(#0f1218, #f3f4f7);
+  --notice: light-dark(#ffe3dc, #4d1d12);
+  --on-notice: light-dark(#9c2408, #ffc0ae);
+  --danger: light-dark(#b3260a, #ff9a80);
+  --field: light-dark(#ffffff, #171a20);
+  --field-line: light-dark(#747b89, #7c8392);
+  --icon-ground: light-dark(#0f1218, #f3f4f7);
+  --icon-left: light-dark(#ffffff, #0f1218);
+  --icon-right: light-dark(#7389ff, #1f3fff);
+  --icon-letter: light-dark(#0f1218, #ffffff);
+  --field-radius: 6px;
+  --button-radius: 8px;
+  --tile-radius: 6px;
+  --panel-radius: 8px;
+  --body-font: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --cover-font: "Zen Kurenaido", var(--body-font);
+  --heading-font: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --heading-weight: 700;
+}
+
+/* ひだまり。山吹色、柿色、若草色に、茶色の文字を合わせる。 */
+[data-theme="hidamari"] {
+  --ground: light-dark(#fdf0e1, #261a13);
+  --bar: light-dark(#fffaf3, #30221a);
+  --ink: light-dark(#3f2618, #fbeadb);
+  --sub: light-dark(#75553f, #ccae96);
+  --line: light-dark(#e3c9ad, #4d382b);
+  --primary: light-dark(#8c3d1c, #f7b56a);
+  --on-primary: light-dark(#ffffff, #2f1a0d);
+  --morning: light-dark(#fbc766, #6e4a14);
+  --on-morning: light-dark(#3f2618, #fff1d9);
+  --evening: light-dark(#f0a07a, #7c3d23);
+  --on-evening: light-dark(#3f2618, #ffe9de);
+  --extra: light-dark(#d5dfb2, #454d28);
+  --on-extra: light-dark(#33391a, #eff4d8);
+  --notice: light-dark(#ffd8c2, #6a2c15);
+  --on-notice: light-dark(#8a2f0c, #ffd3bd);
+  --danger: light-dark(#9c3310, #ffab86);
+  --field: light-dark(#fffaf3, #33241b);
+  --field-line: light-dark(#96745a, #a5866f);
+  --icon-ground: light-dark(#fbc766, #6e4a14);
+  --icon-left: light-dark(#8c3d1c, #fff1d9);
+  --icon-right: light-dark(#5f7330, #f0a07a);
+  --icon-letter: light-dark(#fffaf3, #3a200d);
+  --field-radius: 12px;
+  --button-radius: 14px;
+  --tile-radius: 12px;
+  --panel-radius: 18px;
+  --body-font: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --cover-font: "Yomogi", var(--body-font);
+  --heading-font: "Kaisei Decol", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --heading-weight: 700;
+}
+
+/* こんぺいとう。桃色の地に、丸い書体と丸い角を合わせる。 */
+[data-theme="kompeito"] {
+  --ground: light-dark(#ffeaf2, #2c1830);
+  --bar: light-dark(#ffffff, #36203b);
+  --ink: light-dark(#52203f, #ffe9f3);
+  --sub: light-dark(#80506c, #d9afc8);
+  --line: light-dark(#f3bfd4, #573459);
+  --primary: light-dark(#c22a72, #ff9cc4);
+  --on-primary: light-dark(#ffffff, #43102b);
+  --morning: light-dark(#fff3b0, #6b5320);
+  --on-morning: light-dark(#52203f, #fff6cf);
+  --evening: light-dark(#d9c8ff, #523c86);
+  --on-evening: light-dark(#3d2460, #f0e8ff);
+  --extra: light-dark(#bdf0df, #1f5a4b);
+  --on-extra: light-dark(#17473a, #dcfff4);
+  --notice: light-dark(#ffffff, #7c2450);
+  --on-notice: light-dark(#b01f58, #ffdcea);
+  --danger: light-dark(#b01f58, #ff9cc4);
+  --field: light-dark(#ffffff, #3a2340);
+  --field-line: light-dark(#b0708f, #b586a8);
+  --icon-ground: light-dark(#ffffff, #523c86);
+  --icon-left: light-dark(#c22a72, #ff9cc4);
+  --icon-right: light-dark(#7d5bd0, #bdf0df);
+  --icon-letter: light-dark(#fff3b0, #43102b);
+  --field-radius: 18px;
+  --button-radius: 29px;
+  --tile-radius: 31px;
+  --panel-radius: 28px;
+  --body-font: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --cover-font: "Hachi Maru Pop", var(--body-font);
+  --heading-font: "Mochiy Pop One", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --heading-weight: 400;
+}

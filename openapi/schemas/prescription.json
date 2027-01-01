@@ -1,0 +1,358 @@
+{
+  "Choices": {
+    "type": "object",
+    "properties": {
+      "conditions": { "type": "array", "items": { "type": "string" } },
+      "hospitals": { "type": "array", "items": { "type": "string" } },
+      "pharmacies": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["conditions", "hospitals", "pharmacies"],
+    "additionalProperties": false
+  },
+  "PrescriptionList": {
+    "type": "object",
+    "properties": { "prescriptions": { "type": "array", "items": { "$ref": "#/Prescription" } } },
+    "required": ["prescriptions"],
+    "additionalProperties": false
+  },
+  "Prescription": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "owner": { "anyOf": [{ "$ref": "common.json#/Id" }, { "type": "null" }] },
+      "can": {
+        "type": "object",
+        "properties": {
+          "edit": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["content", "conditions", "payments", "schedule", "stock", "note"] }
+          },
+          "manage": { "type": "boolean" },
+          "delete": { "type": "boolean" }
+        },
+        "required": ["edit", "manage", "delete"],
+        "additionalProperties": false
+      },
+      "kind": { "$ref": "#/RecordKind" },
+      "visitedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "dispensedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "recordedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "hospital": { "type": ["string", "null"] },
+      "pharmacy": { "type": ["string", "null"] },
+      "medications": { "type": "array", "items": { "$ref": "#/Medication" } },
+      "conditions": { "type": "array", "items": { "type": "string" } },
+      "payments": {
+        "type": "object",
+        "properties": {
+          "hospitalYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+          "pharmacyYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+          "totalYen": {
+            "anyOf": [
+              { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["hospitalYen", "pharmacyYen", "totalYen"],
+        "additionalProperties": false
+      },
+      "note": { "type": "string" },
+      "hasOriginal": { "type": "boolean" }
+    },
+    "required": [
+      "id",
+      "owner",
+      "can",
+      "kind",
+      "visitedOn",
+      "dispensedOn",
+      "recordedOn",
+      "hospital",
+      "pharmacy",
+      "medications"
+    ],
+    "additionalProperties": false
+  },
+  "RecordKind": { "type": "string", "enum": ["visit", "self_purchase"] },
+  "Medication": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "kind": { "$ref": "#/MedicationKind" },
+      "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "dosageForm": { "$ref": "#/DosageForm" },
+      "doseAmount": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "unit": { "$ref": "unit.json#/MedicationUnit" },
+      "dosage": { "anyOf": [{ "$ref": "dosage.json#/Dosage" }, { "type": "null" }] },
+      "usage": { "type": "string", "maxLength": 500 },
+      "days": { "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 999 }, { "type": "null" }] },
+      "totalOverride": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "acquired": { "type": "boolean" },
+      "shop": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] },
+      "purchasedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "paidYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+      "totalAmount": { "type": ["string", "null"] },
+      "stock": { "anyOf": [{ "$ref": "#/MedicationStock" }, { "type": "null" }] },
+      "stopped": { "anyOf": [{ "$ref": "#/Stopped" }, { "type": "null" }] },
+      "fixedTimeZone": { "type": ["string", "null"] },
+      "added": { "type": "boolean" }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dosageForm",
+      "doseAmount",
+      "unit",
+      "dosage",
+      "usage",
+      "days",
+      "totalOverride",
+      "acquired",
+      "shop",
+      "purchasedOn",
+      "totalAmount",
+      "added"
+    ],
+    "additionalProperties": false
+  },
+  "MedicationKind": { "type": "string", "enum": ["prescription", "otc"] },
+  "DosageForm": {
+    "type": "string",
+    "enum": [
+      "internal",
+      "internal_drops",
+      "as_needed",
+      "injection",
+      "external",
+      "decoction",
+      "hot_water",
+      "material",
+      "other"
+    ]
+  },
+  "Yen": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+  "MedicationStock": {
+    "type": "object",
+    "properties": {
+      "amount": { "type": "string" },
+      "manualAmount": { "type": ["string", "null"] },
+      "automatic": { "type": "boolean" },
+      "daysLeft": {
+        "anyOf": [{ "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }, { "type": "null" }]
+      },
+      "nextDoseAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] },
+      "untaken": { "maxItems": 1000, "type": "array", "items": { "$ref": "#/UntakenDose" } },
+      "waiting": { "type": "array", "items": { "$ref": "#/WaitingDose" } }
+    },
+    "required": ["amount", "manualAmount", "automatic", "daysLeft"],
+    "additionalProperties": false
+  },
+  "UntakenDose": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "at": { "$ref": "common.json#/Instant" },
+      "amount": { "$ref": "dosage.json#/Amount" }
+    },
+    "required": ["id", "at", "amount"],
+    "additionalProperties": false
+  },
+  "WaitingDose": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "at": { "$ref": "common.json#/Instant" },
+      "previousAt": { "$ref": "common.json#/Instant" },
+      "amount": { "type": "string" }
+    },
+    "required": ["id", "at", "previousAt", "amount"],
+    "additionalProperties": false
+  },
+  "Stopped": {
+    "type": "object",
+    "properties": {
+      "at": { "$ref": "common.json#/Instant" },
+      "reason": { "$ref": "#/StopReason" },
+      "switchedTo": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "common.json#/Id" },
+              "recordedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+              "medications": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["id", "recordedOn", "medications"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "together": { "type": "boolean" }
+    },
+    "required": ["at", "reason", "switchedTo", "together"],
+    "additionalProperties": false
+  },
+  "StopReason": { "type": "string", "enum": ["switched", "doctor", "recovered", "other"] },
+  "PrescriptionInput": {
+    "type": "object",
+    "properties": {
+      "kind": { "$ref": "#/RecordKind" },
+      "visitedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "dispensedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "hospital": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] },
+      "pharmacy": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] },
+      "conditions": {
+        "maxItems": 20,
+        "type": "array",
+        "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "hospitalPaidYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+      "pharmacyPaidYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+      "note": { "type": "string", "maxLength": 2000 },
+      "medications": { "minItems": 1, "maxItems": 100, "type": "array", "items": { "$ref": "#/MedicationInput" } }
+    },
+    "required": ["kind", "visitedOn", "dispensedOn", "hospital", "pharmacy", "medications"]
+  },
+  "MedicationInput": {
+    "type": "object",
+    "properties": {
+      "id": { "anyOf": [{ "$ref": "common.json#/Id" }, { "type": "null" }] },
+      "kind": { "$ref": "#/MedicationKind" },
+      "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "dosageForm": { "$ref": "#/DosageForm" },
+      "doseAmount": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "unit": { "$ref": "unit.json#/UnitReferenceInput" },
+      "dosage": { "anyOf": [{ "$ref": "dosage.json#/DosageInput" }, { "type": "null" }] },
+      "usage": { "type": "string", "maxLength": 500 },
+      "days": { "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 999 }, { "type": "null" }] },
+      "totalOverride": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "acquired": { "type": "boolean" },
+      "shop": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] },
+      "purchasedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "paidYen": { "anyOf": [{ "$ref": "#/Yen" }, { "type": "null" }] },
+      "tracking": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "firstDoseAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] } },
+            "required": ["firstDoseAt"]
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dosageForm",
+      "doseAmount",
+      "unit",
+      "dosage",
+      "usage",
+      "days",
+      "totalOverride",
+      "acquired",
+      "shop",
+      "purchasedOn",
+      "tracking"
+    ]
+  },
+  "StatusInput": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "const": "stopped" },
+          "reason": { "$ref": "#/StopReason" },
+          "switchedTo": { "anyOf": [{ "$ref": "common.json#/Id" }, { "type": "null" }] }
+        },
+        "required": ["status", "reason", "switchedTo"]
+      },
+      { "type": "object", "properties": { "status": { "type": "string", "const": "taking" } }, "required": ["status"] }
+    ]
+  },
+  "Overlaps": {
+    "type": "object",
+    "properties": {
+      "medications": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "name": { "type": "string" },
+            "prescriptionId": { "$ref": "common.json#/Id" },
+            "recordedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+            "hospital": { "type": ["string", "null"] }
+          },
+          "required": ["id", "name", "prescriptionId", "recordedOn", "hospital"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["medications"],
+    "additionalProperties": false
+  },
+  "Trash": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "kind": { "$ref": "#/RecordKind" },
+            "recordedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+            "hospital": { "type": ["string", "null"] },
+            "medications": { "type": "array", "items": { "type": "string" } },
+            "purgeAt": { "$ref": "common.json#/Instant" }
+          },
+          "required": ["id", "kind", "recordedOn", "hospital", "medications", "purgeAt"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["records"],
+    "additionalProperties": false
+  },
+  "AcquisitionInput": {
+    "type": "object",
+    "properties": { "acquired": { "type": "boolean" } },
+    "required": ["acquired"]
+  },
+  "Acquisition": {
+    "type": "object",
+    "properties": { "acquired": { "type": "boolean" } },
+    "required": ["acquired"],
+    "additionalProperties": false
+  },
+  "StockInput": {
+    "type": "object",
+    "properties": {
+      "amount": { "$ref": "dosage.json#/Amount" },
+      "firstDoseAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] }
+    },
+    "required": ["amount", "firstDoseAt"]
+  },
+  "FixedTimeZoneInput": {
+    "type": "object",
+    "properties": { "timeZone": { "anyOf": [{ "type": "string", "maxLength": 64 }, { "type": "null" }] } },
+    "required": ["timeZone"]
+  },
+  "Editable": {
+    "type": "object",
+    "properties": {
+      "edit": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["content", "conditions", "payments", "schedule", "stock", "note"] }
+      },
+      "manage": { "type": "boolean" }
+    },
+    "required": ["edit", "manage"],
+    "additionalProperties": false
+  }
+}

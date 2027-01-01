@@ -1,0 +1,27 @@
+{
+  "/api/v1/licenses": {
+    "get": {
+      "summary": "ライセンスの一覧を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/license.json#/LicenseList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/licenses/{id}": {
+    "get": {
+      "summary": "ライセンスの文を 1 件返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/license.json#/License" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

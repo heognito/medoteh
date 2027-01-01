@@ -1,0 +1,432 @@
+{
+  "CodeReadingInput": { "type": "object", "properties": { "codes": { "$ref": "#/Codes" } }, "required": ["codes"] },
+  "Codes": {
+    "minItems": 1,
+    "maxItems": 16,
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64000,
+      "format": "base64",
+      "contentEncoding": "base64",
+      "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+    }
+  },
+  "CodeReading": {
+    "type": "object",
+    "properties": {
+      "records": { "type": "array", "items": { "$ref": "#/CodeRecord" } },
+      "progress": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+              "read": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+              }
+            },
+            "required": ["total", "read"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["records", "progress"],
+    "additionalProperties": false
+  },
+  "CodeRecord": {
+    "type": "object",
+    "properties": {
+      "patient": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "name": { "type": "string" }, "isHolder": { "type": ["boolean", "null"] } },
+            "required": ["name", "isHolder"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "kind": { "$ref": "prescription.json#/RecordKind" },
+      "visitedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "dispensedOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "hospital": { "type": ["string", "null"] },
+      "pharmacy": { "type": ["string", "null"] },
+      "medications": { "type": "array", "items": { "$ref": "#/CodeMedication" } },
+      "remarks": { "type": "array", "items": { "$ref": "#/CodeRemark" } },
+      "warnings": { "type": "array", "items": { "$ref": "#/CodeWarning" } },
+      "registered": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "id": { "$ref": "common.json#/Id" }, "trashed": { "type": "boolean" } },
+            "required": ["id", "trashed"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": [
+      "patient",
+      "kind",
+      "visitedOn",
+      "dispensedOn",
+      "hospital",
+      "pharmacy",
+      "medications",
+      "remarks",
+      "warnings",
+      "registered"
+    ],
+    "additionalProperties": false
+  },
+  "CodeMedication": {
+    "type": "object",
+    "properties": {
+      "kind": { "$ref": "prescription.json#/MedicationKind" },
+      "name": { "type": "string" },
+      "dosageForm": { "$ref": "prescription.json#/DosageForm" },
+      "doseAmount": { "type": ["string", "null"] },
+      "unit": { "anyOf": [{ "$ref": "unit.json#/MedicationUnit" }, { "type": "null" }] },
+      "usage": { "type": "string" },
+      "suggestedDosage": { "anyOf": [{ "$ref": "dosage.json#/Dosage" }, { "type": "null" }] },
+      "days": {
+        "anyOf": [{ "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }, { "type": "null" }]
+      },
+      "takenFrom": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "takenUntil": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] }
+    },
+    "required": [
+      "kind",
+      "name",
+      "dosageForm",
+      "doseAmount",
+      "unit",
+      "usage",
+      "suggestedDosage",
+      "days",
+      "takenFrom",
+      "takenUntil"
+    ],
+    "additionalProperties": false
+  },
+  "CodeRemark": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": ["doctor", "pharmacist", "caution", "information", "leftover", "remark", "patient_note"]
+      },
+      "medications": { "type": "array", "items": { "type": "string" } },
+      "text": { "type": "string" }
+    },
+    "required": ["kind", "medications", "text"],
+    "additionalProperties": false
+  },
+  "CodeWarning": {
+    "type": "string",
+    "enum": ["other_version", "unreadable_text", "bad_value", "missing_form", "missing_unit", "kept_in_original"]
+  },
+  "CodeImportInput": {
+    "type": "object",
+    "properties": {
+      "codes": { "$ref": "#/Codes" },
+      "record": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+      "prescription": { "$ref": "prescription.json#/PrescriptionInput" }
+    },
+    "required": ["codes", "record", "prescription"]
+  },
+  "CodeOriginal": {
+    "type": "object",
+    "properties": {
+      "sections": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": { "type": ["string", "null"] },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": { "type": ["string", "null"] },
+                  "text": { "type": "string" },
+                  "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] }
+                },
+                "required": ["label", "text", "day"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["title", "items"],
+          "additionalProperties": false
+        }
+      },
+      "text": { "type": "string" },
+      "slip": {
+        "type": "object",
+        "properties": {
+          "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+          "patient": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": ["string", "null"] },
+                "text": { "type": "string" },
+                "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                "personal": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "birthday",
+                        "sex",
+                        "address",
+                        "phone",
+                        "emergency",
+                        "body",
+                        "history",
+                        "condition",
+                        "hospital",
+                        "doctor",
+                        "pharmacy",
+                        "pharmacist",
+                        "note"
+                      ]
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              },
+              "required": ["label", "text", "day", "personal"],
+              "additionalProperties": false
+            }
+          },
+          "prescriber": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": ["string", "null"] },
+                "text": { "type": "string" },
+                "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                "personal": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "birthday",
+                        "sex",
+                        "address",
+                        "phone",
+                        "emergency",
+                        "body",
+                        "history",
+                        "condition",
+                        "hospital",
+                        "doctor",
+                        "pharmacy",
+                        "pharmacist",
+                        "note"
+                      ]
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              },
+              "required": ["label", "text", "day", "personal"],
+              "additionalProperties": false
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "form": { "anyOf": [{ "$ref": "prescription.json#/DosageForm" }, { "type": "null" }] },
+                "medicines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "amount": { "type": ["string", "null"] },
+                      "notes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": { "type": ["string", "null"] },
+                            "text": { "type": "string" },
+                            "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                            "personal": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "name",
+                                    "birthday",
+                                    "sex",
+                                    "address",
+                                    "phone",
+                                    "emergency",
+                                    "body",
+                                    "history",
+                                    "condition",
+                                    "hospital",
+                                    "doctor",
+                                    "pharmacy",
+                                    "pharmacist",
+                                    "note"
+                                  ]
+                                },
+                                { "type": "null" }
+                              ]
+                            }
+                          },
+                          "required": ["label", "text", "day", "personal"],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": ["name", "amount", "notes"],
+                    "additionalProperties": false
+                  }
+                },
+                "usage": { "type": "array", "items": { "type": "string" } },
+                "quantity": { "type": ["string", "null"] },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": { "type": ["string", "null"] },
+                      "text": { "type": "string" },
+                      "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                      "personal": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "name",
+                              "birthday",
+                              "sex",
+                              "address",
+                              "phone",
+                              "emergency",
+                              "body",
+                              "history",
+                              "condition",
+                              "hospital",
+                              "doctor",
+                              "pharmacy",
+                              "pharmacist",
+                              "note"
+                            ]
+                          },
+                          { "type": "null" }
+                        ]
+                      }
+                    },
+                    "required": ["label", "text", "day", "personal"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["form", "medicines", "usage", "quantity", "notes"],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": ["string", "null"] },
+                "text": { "type": "string" },
+                "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                "personal": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "birthday",
+                        "sex",
+                        "address",
+                        "phone",
+                        "emergency",
+                        "body",
+                        "history",
+                        "condition",
+                        "hospital",
+                        "doctor",
+                        "pharmacy",
+                        "pharmacist",
+                        "note"
+                      ]
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              },
+              "required": ["label", "text", "day", "personal"],
+              "additionalProperties": false
+            }
+          },
+          "dispenser": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": ["string", "null"] },
+                "text": { "type": "string" },
+                "day": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+                "personal": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "birthday",
+                        "sex",
+                        "address",
+                        "phone",
+                        "emergency",
+                        "body",
+                        "history",
+                        "condition",
+                        "hospital",
+                        "doctor",
+                        "pharmacy",
+                        "pharmacist",
+                        "note"
+                      ]
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              },
+              "required": ["label", "text", "day", "personal"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["day", "patient", "prescriber", "groups", "notes", "dispenser"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["sections", "text", "slip"],
+    "additionalProperties": false
+  }
+}

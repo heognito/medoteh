@@ -1,0 +1,47 @@
+{
+  "LicenseList": {
+    "type": "object",
+    "properties": {
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+            "kind": { "type": "string", "enum": ["self", "app", "library", "font", "data", "bundled", "system"] },
+            "name": { "type": "string" },
+            "version": { "type": ["string", "null"] },
+            "license": { "type": ["string", "null"] }
+          },
+          "required": ["id", "kind", "name", "version", "license"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["licenses"],
+    "additionalProperties": false
+  },
+  "License": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+      "kind": { "type": "string", "enum": ["self", "app", "library", "font", "data", "bundled", "system"] },
+      "name": { "type": "string" },
+      "version": { "type": ["string", "null"] },
+      "license": { "type": ["string", "null"] },
+      "url": { "anyOf": [{ "type": "string", "format": "uri" }, { "type": "null" }] },
+      "isStandardText": { "type": "boolean" },
+      "texts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "title": { "type": "string" }, "body": { "type": "string" } },
+          "required": ["title", "body"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["id", "kind", "name", "version", "license", "url", "isStandardText", "texts"],
+    "additionalProperties": false
+  }
+}

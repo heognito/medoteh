@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "./themes.css";
+@import "./icons.css";
+@import "./print.css";
+
+/*
+ * メニューを左に置く画面。幅が十分にあるか、横にしたスマホのように高さが足りないとき。
+ * 低い画面で下に置くと、内容の見える範囲が狭くなりすぎる。
+ */
+@custom-variant side {
+  @media (width >= 48rem), (width >= 30rem) and (height < 30rem) {
+    @slot;
+  }
+}
+
+/* 左に置いたメニューの幅。内容をずらす幅にも使う。 */
+:root {
+  --rail: 5rem;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --rail: 8rem;
+  }
+}
+
+/* Tailwind の標準の色を外す。どの画面もテーマの色だけを使い、テーマを変えたときに一部だけ取り残されないようにする。 */
+@theme {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+}
+
+/* 値は themes.css にある。inline にすると、テーマの見本のように、画面の一部だけを別のテーマにできる。 */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-bar: var(--bar);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-morning: var(--morning);
+  --color-on-morning: var(--on-morning);
+  --color-evening: var(--evening);
+  --color-on-evening: var(--on-evening);
+  --color-extra: var(--extra);
+  --color-on-extra: var(--on-extra);
+  --color-notice: var(--notice);
+  --color-on-notice: var(--on-notice);
+  --color-danger: var(--danger);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-icon-ground: var(--icon-ground);
+  --color-icon-left: var(--icon-left);
+  --color-icon-right: var(--icon-right);
+  --color-icon-letter: var(--icon-letter);
+  --radius-field: var(--field-radius);
+  --radius-button: var(--button-radius);
+  --radius-tile: var(--tile-radius);
+  --radius-panel: var(--panel-radius);
+  --font-body: var(--body-font);
+}
+
+/* 見出しの書体。太さも書体ごとに違うので、一緒に決める。 */
+@utility heading {
+  font-family: var(--heading-font);
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+
+    /* キーボードで移った欄を、下に固定したメニュー（4rem）に隠さない。上の見出しの分は PinnedHeader が決める。 */
+    scroll-padding-bottom: 5rem;
+
+    @variant side {
+      scroll-padding-bottom: 0;
+    }
+  }
+
+  /* キーボードで操作している場所を、どのテーマでも見えるようにする。 */
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* 候補は、欄の右端に置いた自分のボタンで開く（ui/controls.tsx）。同じ役割の印を 2 つ見せない。 */
+  [list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+
+  /* 入れた文字は、自分のボタンで見せる。Edge が出す同じ役割のボタンは隠す。 */
+  ::-ms-reveal {
+    display: none;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}

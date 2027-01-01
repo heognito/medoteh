@@ -1,0 +1,333 @@
+{
+  "SetupInput": {
+    "type": "object",
+    "properties": {
+      "code": { "type": "string", "maxLength": 100 },
+      "loginName": { "type": "string", "maxLength": 50, "pattern": "^[A-Za-z0-9._@+\\-]+$" },
+      "password": { "type": "string", "minLength": 15, "maxLength": 128 }
+    },
+    "required": ["code", "loginName", "password"]
+  },
+  "Session": {
+    "type": "object",
+    "properties": {
+      "state": { "type": "string", "enum": ["setup", "anonymous", "authenticated"] },
+      "user": { "anyOf": [{ "$ref": "#/CurrentUser" }, { "type": "null" }] },
+      "version": { "type": ["string", "null"] }
+    },
+    "required": ["state", "user", "version"],
+    "additionalProperties": false
+  },
+  "CurrentUser": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "loginName": { "type": "string" },
+      "isAdmin": { "type": "boolean" },
+      "passwordWasReset": { "type": "boolean" },
+      "mustChangePassword": { "type": "boolean" },
+      "needsRecoveryCode": { "type": "boolean" },
+      "recoveryCodeRequired": { "type": "boolean" },
+      "totpEnabled": { "type": "boolean" },
+      "passkeyDomains": { "type": "array", "items": { "type": "string" } },
+      "display": { "$ref": "#/Display" },
+      "locale": { "type": "string", "enum": ["ja"] },
+      "timeZone": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "auto": { "type": "boolean" },
+          "previous": { "type": ["string", "null"] }
+        },
+        "required": ["name", "auto", "previous"],
+        "additionalProperties": false
+      },
+      "stock": { "$ref": "#/StockSettings" },
+      "today": { "$ref": "#/TodaySettings" },
+      "closeDoses": { "$ref": "#/CloseDosesSettings" },
+      "holder": { "$ref": "#/Holder" }
+    },
+    "required": [
+      "id",
+      "loginName",
+      "isAdmin",
+      "passwordWasReset",
+      "mustChangePassword",
+      "needsRecoveryCode",
+      "recoveryCodeRequired",
+      "totpEnabled",
+      "passkeyDomains",
+      "display",
+      "locale",
+      "timeZone",
+      "stock",
+      "today",
+      "closeDoses",
+      "holder"
+    ],
+    "additionalProperties": false
+  },
+  "Display": {
+    "type": "object",
+    "properties": {
+      "theme": { "type": "string", "enum": ["asayake", "sumiiro", "hidamari", "kompeito"] },
+      "appearance": { "type": "string", "enum": ["system", "light", "dark"] },
+      "accountLayout": { "type": "string", "enum": ["grouped", "single"] }
+    },
+    "required": ["theme", "appearance", "accountLayout"],
+    "additionalProperties": false
+  },
+  "StockSettings": {
+    "type": "object",
+    "properties": {
+      "manual": { "type": "boolean" },
+      "overdueMinutes": { "type": "number", "enum": [30, 60, 120, 180, 360, 720] }
+    },
+    "required": ["manual", "overdueMinutes"],
+    "additionalProperties": false
+  },
+  "TodaySettings": {
+    "type": "object",
+    "properties": { "order": { "type": "string", "enum": ["pending_first", "time"] } },
+    "required": ["order"],
+    "additionalProperties": false
+  },
+  "CloseDosesSettings": {
+    "type": "object",
+    "properties": { "confirm": { "type": "boolean" } },
+    "required": ["confirm"],
+    "additionalProperties": false
+  },
+  "Holder": {
+    "type": "object",
+    "properties": { "name": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 100 }, { "type": "null" }] } },
+    "required": ["name"],
+    "additionalProperties": false
+  },
+  "LoginInput": {
+    "type": "object",
+    "properties": {
+      "loginName": { "type": "string", "maxLength": 50 },
+      "password": { "type": "string", "maxLength": 128 },
+      "code": { "type": "string", "maxLength": 50 }
+    },
+    "required": ["loginName", "password"]
+  },
+  "VerificationInput": {
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": { "password": { "type": "string", "maxLength": 128 } },
+        "required": ["password"]
+      },
+      {
+        "type": "object",
+        "properties": { "passkey": { "$ref": "passkey.json#/PasskeySignatureInput" } },
+        "required": ["passkey"]
+      }
+    ]
+  },
+  "ChangePasswordInput": {
+    "type": "object",
+    "properties": {
+      "currentPassword": { "type": "string", "maxLength": 128 },
+      "newPassword": { "type": "string", "minLength": 15, "maxLength": 128 }
+    },
+    "required": ["currentPassword", "newPassword"]
+  },
+  "DisplayInput": {
+    "type": "object",
+    "properties": {
+      "theme": { "type": "string", "enum": ["asayake", "sumiiro", "hidamari", "kompeito"] },
+      "appearance": { "type": "string", "enum": ["system", "light", "dark"] },
+      "accountLayout": { "type": "string", "enum": ["grouped", "single"] }
+    },
+    "required": ["theme", "appearance", "accountLayout"]
+  },
+  "LocaleInput": {
+    "type": "object",
+    "properties": { "locale": { "type": "string", "enum": ["ja"] } },
+    "required": ["locale"]
+  },
+  "TimeZoneInput": {
+    "type": "object",
+    "properties": { "name": { "type": "string", "maxLength": 64 }, "auto": { "type": "boolean" } },
+    "required": ["name", "auto"]
+  },
+  "CloseDosesSettingsInput": {
+    "type": "object",
+    "properties": { "confirm": { "type": "boolean" } },
+    "required": ["confirm"]
+  },
+  "HolderInput": {
+    "type": "object",
+    "properties": { "name": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 100 }, { "type": "null" }] } },
+    "required": ["name"]
+  },
+  "StockSettingsInput": {
+    "type": "object",
+    "properties": {
+      "manual": { "type": "boolean" },
+      "overdueMinutes": { "type": "number", "enum": [30, 60, 120, 180, 360, 720] }
+    },
+    "required": ["manual", "overdueMinutes"]
+  },
+  "TodaySettingsInput": {
+    "type": "object",
+    "properties": { "order": { "type": "string", "enum": ["pending_first", "time"] } },
+    "required": ["order"]
+  },
+  "TotpSetup": {
+    "type": "object",
+    "properties": { "secret": { "type": "string" }, "uri": { "type": "string" } },
+    "required": ["secret", "uri"],
+    "additionalProperties": false
+  },
+  "TotpConfirmationInput": {
+    "type": "object",
+    "properties": { "code": { "type": "string", "maxLength": 50 } },
+    "required": ["code"]
+  },
+  "IssuedCodes": {
+    "type": "object",
+    "properties": { "codes": { "type": "array", "items": { "type": "string" } } },
+    "required": ["codes"],
+    "additionalProperties": false
+  },
+  "DeviceList": {
+    "type": "object",
+    "properties": {
+      "devices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "device": { "type": "string" },
+            "createdAt": { "$ref": "common.json#/Instant" },
+            "lastUsedAt": { "$ref": "common.json#/Instant" },
+            "current": { "type": "boolean" }
+          },
+          "required": ["id", "device", "createdAt", "lastUsedAt", "current"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["devices"],
+    "additionalProperties": false
+  },
+  "History": {
+    "type": "object",
+    "properties": {
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "at": { "$ref": "common.json#/Instant" },
+            "action": {
+              "type": "string",
+              "enum": [
+                "login",
+                "login_failed",
+                "locked",
+                "logout",
+                "password_changed",
+                "password_reset",
+                "totp_enabled",
+                "totp_disabled",
+                "backup_codes_issued",
+                "recovery_code_issued",
+                "passkey_added",
+                "passkey_removed",
+                "account_created",
+                "account_disabled",
+                "account_enabled",
+                "account_unlocked",
+                "account_deleted",
+                "account_restored",
+                "administrator_granted",
+                "administrator_revoked",
+                "record_deleted",
+                "record_restored",
+                "record_purged",
+                "share_created",
+                "share_changed",
+                "share_removed",
+                "share_left",
+                "shared_record_added",
+                "shared_record_changed",
+                "shared_record_deleted"
+              ]
+            },
+            "byOther": { "type": "boolean" },
+            "by": { "type": ["string", "null"] },
+            "address": { "type": "string" },
+            "device": { "type": "string" }
+          },
+          "required": ["id", "at", "action", "byOther", "address", "device"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["entries"],
+    "additionalProperties": false
+  },
+  "ServerStatus": {
+    "type": "object",
+    "properties": {
+      "certificate": { "type": "string", "enum": ["self_signed", "provided", "none"] },
+      "expiresAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] },
+      "warnings": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["expired", "expires_soon", "incomplete_chain", "reload_failed"] }
+      }
+    },
+    "required": ["certificate", "expiresAt", "warnings"],
+    "additionalProperties": false
+  },
+  "ManagedUserList": {
+    "type": "object",
+    "properties": {
+      "users": { "type": "array", "items": { "$ref": "#/ManagedUser" } },
+      "recoveryCodeRequired": { "type": "boolean" }
+    },
+    "required": ["users", "recoveryCodeRequired"],
+    "additionalProperties": false
+  },
+  "ManagedUser": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "loginName": { "type": "string" },
+      "isAdmin": { "type": "boolean" },
+      "disabled": { "type": "boolean" },
+      "locked": { "type": "boolean" },
+      "totpEnabled": { "type": "boolean" },
+      "purgeAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] }
+    },
+    "required": ["id", "loginName", "isAdmin", "disabled", "locked", "totpEnabled", "purgeAt"],
+    "additionalProperties": false
+  },
+  "CreateUserInput": {
+    "type": "object",
+    "properties": {
+      "loginName": { "type": "string", "maxLength": 50, "pattern": "^[A-Za-z0-9._@+\\-]+$" },
+      "password": { "type": "string", "minLength": 15, "maxLength": 128 }
+    },
+    "required": ["loginName", "password"]
+  },
+  "UpdateUserInput": {
+    "type": "object",
+    "properties": {
+      "disabled": { "type": "boolean" },
+      "isAdmin": { "type": "boolean" },
+      "password": { "type": "string", "minLength": 15, "maxLength": 128 },
+      "unlock": { "type": "boolean", "const": true },
+      "removeTotp": { "type": "boolean", "const": true },
+      "restore": { "type": "boolean", "const": true },
+      "recoveryCode": { "type": "string", "maxLength": 50 }
+    }
+  }
+}

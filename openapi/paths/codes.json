@@ -1,0 +1,63 @@
+{
+  "/api/v1/code-readings": {
+    "post": {
+      "summary": "QR の中身を読む。何も保存しない",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/code.json#/CodeReadingInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/code.json#/CodeReading" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/ai-suggestions": {
+    "post": {
+      "summary": "QR の薬 1 つの、用法の候補を AI に作らせる",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiSuggestionInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiSuggestion" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/code-imports": {
+    "post": {
+      "summary": "QR から読んだ記録を、確かめた内容で登録する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/code.json#/CodeImportInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Prescription" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/prescriptions/{id}/original": {
+    "get": {
+      "summary": "記録の QR の原文を返す。持ち主だけが見られる",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/code.json#/CodeOriginal" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "NotificationSettings": {
+    "type": "object",
+    "properties": {
+      "enabled": { "type": "boolean" },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          { "type": "null" }
+        ]
+      },
+      "doses": { "type": "boolean" },
+      "lowStock": { "type": "boolean" },
+      "lowStockDays": { "type": "integer", "minimum": 1, "maximum": 30 },
+      "hideNames": { "type": "boolean" },
+      "smtp": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "host": { "type": "string", "maxLength": 253, "pattern": "^[A-Za-z0-9._:-]+$" },
+              "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "security": { "type": "string", "enum": ["tls", "starttls", "none"] },
+              "userName": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 500 }, { "type": "null" }] },
+              "sender": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "hasPassword": { "type": "boolean" }
+            },
+            "required": ["host", "port", "security", "userName", "sender", "hasPassword"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "lastResult": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "at": { "$ref": "common.json#/Instant" },
+              "failure": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "address_not_allowed",
+                      "unreachable",
+                      "timeout",
+                      "certificate",
+                      "insecure",
+                      "unauthorized",
+                      "sender_rejected",
+                      "recipient_rejected",
+                      "rejected"
+                    ]
+                  },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["at", "failure"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["enabled", "address", "doses", "lowStock", "lowStockDays", "hideNames", "smtp", "lastResult"],
+    "additionalProperties": false
+  },
+  "NotificationInput": {
+    "type": "object",
+    "properties": {
+      "enabled": { "type": "boolean" },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          { "type": "null" }
+        ]
+      },
+      "doses": { "type": "boolean" },
+      "lowStock": { "type": "boolean" },
+      "lowStockDays": { "type": "integer", "minimum": 1, "maximum": 30 },
+      "hideNames": { "type": "boolean" }
+    },
+    "required": ["enabled", "address", "doses", "lowStock", "lowStockDays", "hideNames"]
+  },
+  "SmtpInput": {
+    "type": "object",
+    "properties": {
+      "host": { "type": "string", "maxLength": 253, "pattern": "^[A-Za-z0-9._:-]+$" },
+      "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+      "security": { "type": "string", "enum": ["tls", "starttls", "none"] },
+      "userName": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 500 }, { "type": "null" }] },
+      "sender": {
+        "type": "string",
+        "maxLength": 254,
+        "format": "email",
+        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      "password": { "type": "string", "minLength": 1, "maxLength": 500 }
+    },
+    "required": ["host", "port", "security", "userName", "sender"]
+  }
+}

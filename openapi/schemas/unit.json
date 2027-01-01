@@ -1,0 +1,82 @@
+{
+  "MedicationUnit": {
+    "type": "object",
+    "properties": {
+      "code": { "anyOf": [{ "$ref": "#/UnitCode" }, { "type": "null" }] },
+      "name": { "type": ["string", "null"] },
+      "icon": { "$ref": "#/UnitIcon" }
+    },
+    "required": ["code", "name", "icon"],
+    "additionalProperties": false
+  },
+  "UnitCode": {
+    "type": "string",
+    "enum": [
+      "tablet",
+      "capsule",
+      "packet",
+      "dose",
+      "grain",
+      "pill",
+      "sheet",
+      "tube",
+      "gram",
+      "milliliter",
+      "piece",
+      "drop",
+      "use"
+    ]
+  },
+  "UnitIcon": {
+    "type": "string",
+    "enum": [
+      "tablet",
+      "capsule",
+      "sachet",
+      "powder",
+      "grain",
+      "ball",
+      "patch",
+      "tube",
+      "jar",
+      "bottle",
+      "piece",
+      "drop",
+      "spray",
+      "syringe",
+      "spoon",
+      "cup"
+    ]
+  },
+  "UnitReferenceInput": {
+    "type": "object",
+    "properties": {
+      "code": { "anyOf": [{ "$ref": "#/UnitCode" }, { "type": "null" }] },
+      "name": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 20 }, { "type": "null" }] }
+    },
+    "required": ["code", "name"]
+  },
+  "UnitList": {
+    "type": "object",
+    "properties": { "units": { "type": "array", "items": { "$ref": "#/Unit" } } },
+    "required": ["units"],
+    "additionalProperties": false
+  },
+  "Unit": {
+    "type": "object",
+    "properties": {
+      "code": { "anyOf": [{ "$ref": "#/UnitCode" }, { "type": "null" }] },
+      "name": { "type": ["string", "null"] },
+      "icon": { "$ref": "#/UnitIcon" },
+      "id": { "$ref": "common.json#/Id" },
+      "group": { "type": "string", "enum": ["common", "other", "own"] }
+    },
+    "required": ["code", "name", "icon", "id", "group"],
+    "additionalProperties": false
+  },
+  "UnitInput": {
+    "type": "object",
+    "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 20 }, "icon": { "$ref": "#/UnitIcon" } },
+    "required": ["name", "icon"]
+  }
+}

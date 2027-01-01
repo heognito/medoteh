@@ -1,0 +1,273 @@
+/*
+ * 印刷する薬手帳（ADR-0012）。画面の見本と、紙に出すものは、同じ要素を使う。
+ *
+ * - 長さは、紙の上の実寸で書く。画面では、紙ごと --scale 倍に縮めて見せる。
+ * - 紙はいつも白地なので、端末が暗い設定でも、明るいときの色を使う。
+ */
+
+.print-sheets {
+  --scale: 1;
+  --edge: calc(var(--w) * 0.028);
+  color-scheme: light;
+}
+
+/* 用紙を横向きに置いたときの幅と高さと、文字の大きさ。小さい紙でも、文字は紙ほどには縮めない。 */
+.print-sheets[data-paper="a5"] {
+  --w: 210mm;
+  --h: 148mm;
+  --text: 8pt;
+}
+
+.print-sheets[data-paper="a6"] {
+  --w: 148mm;
+  --h: 105mm;
+  --text: 6.5pt;
+}
+
+.print-sheets[data-paper="b5"] {
+  --w: 257mm;
+  --h: 182mm;
+  --text: 9.5pt;
+}
+
+.print-sheets[data-paper="b6"] {
+  --w: 182mm;
+  --h: 128mm;
+  --text: 7.5pt;
+}
+
+@page print-a5 {
+  size: 210mm 148mm;
+  margin: 0;
+}
+
+@page print-a6 {
+  size: 148mm 105mm;
+  margin: 0;
+}
+
+/* CSS の「B5」は ISO の大きさなので、日本の紙（JIS）の大きさを数で書く。 */
+@page print-b5 {
+  size: 257mm 182mm;
+  margin: 0;
+}
+
+@page print-b6 {
+  size: 182mm 128mm;
+  margin: 0;
+}
+
+[data-paper="a5"] .sheet-frame {
+  page: print-a5;
+}
+
+[data-paper="a6"] .sheet-frame {
+  page: print-a6;
+}
+
+[data-paper="b5"] .sheet-frame {
+  page: print-b5;
+}
+
+[data-paper="b6"] .sheet-frame {
+  page: print-b6;
+}
+
+/* 縮めても、元の大きさの場所が空かないようにする枠。 */
+.sheet-frame {
+  width: calc(var(--w) * var(--scale));
+  height: calc(var(--h) * var(--scale));
+  overflow: hidden;
+  outline: 1px solid var(--line);
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: var(--text);
+  line-height: 1.45;
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+  /* 「背景のグラフィック」を印刷しない設定でも、表紙と黒塗りを紙に出す。 */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.half {
+  position: relative;
+  display: flex;
+  width: 50%;
+  height: 100%;
+  flex-direction: column;
+  padding: calc(var(--edge) * 1.2) calc(var(--edge) * 1.4) calc(var(--edge) * 0.6);
+}
+
+.half[data-kind="cover"] {
+  padding: 0;
+}
+
+.half:only-of-type {
+  width: 100%;
+}
+
+/* ページ番号。紙を重ねる順を確かめるためにも使う。 */
+.page-number {
+  height: 1.6em;
+  padding-top: 0.3em;
+  color: var(--sub);
+  font-size: 0.8em;
+  line-height: 1;
+  text-align: center;
+}
+
+.fold {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  border-left: 0.2mm dashed var(--sub);
+}
+
+/* 手帳に貼ったシール。紙から少し浮いて見えるように、右と下を太くする。 */
+.slip {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--edge);
+  border: 0.2mm solid var(--sub);
+  border-right-width: 0.6mm;
+  border-bottom-width: 0.6mm;
+  border-radius: 1.2mm;
+  background: var(--color-white);
+}
+
+.slip-body {
+  min-height: 0;
+  flex: 1;
+}
+
+/* 何も貼っていないページ。書き込めるように、罫線を引く。 */
+.memo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.memo > * {
+  flex: 1;
+  border-bottom: 0.2mm solid var(--line);
+}
+
+/* 線で描くと、背景を印刷しない設定でも必ず紙に出る。 */
+.redacted {
+  display: inline-block;
+  width: 7em;
+  height: 0;
+  border-top: 1em solid var(--color-black);
+  vertical-align: -0.1em;
+}
+
+.blank {
+  display: inline-block;
+  min-width: 9em;
+  border-bottom: 0.2mm solid currentColor;
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5em;
+  padding: calc(var(--h) * 0.1) calc(var(--edge) * 2);
+  overflow: hidden;
+  /* 手書きの書体は太さが 1 つしかない。ブラウザに太く描き足させず、細い線でも読めるように、中のページより大きくする。 */
+  font-family: var(--cover-font);
+  font-size: 1.15em;
+  font-weight: 400;
+}
+
+.cover-art {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 44%;
+  overflow: visible;
+}
+
+.cover-label {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 34em;
+  flex-direction: column;
+  gap: 0.8em;
+  padding: 1.2em 1.4em;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  background: var(--color-white);
+}
+
+/* 高さを測るためだけの、画面に出ない写し。紙と同じ幅と書体で組む。 */
+.print-measure {
+  position: absolute;
+  width: var(--w);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.print-measure .sheet {
+  height: auto;
+  overflow: visible;
+  transform: none;
+}
+
+.print-measure .half {
+  height: var(--h);
+}
+
+@media print {
+  /* 印刷する見本のある画面では、紙だけを出す。ほかの画面の印刷は変えない。 */
+  main:has(> .print-sheets) {
+    display: block;
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+
+  body:has(.print-sheets) {
+    padding: 0;
+  }
+
+  main:has(> .print-sheets) > :not(.print-sheets),
+  .print-measure,
+  .sheet-caption {
+    display: none;
+  }
+
+  .print-sheets {
+    --scale: 1 !important;
+    display: block;
+  }
+
+  .sheet-frame {
+    outline: none;
+    break-inside: avoid;
+  }
+
+  .sheet-item:not(:last-child) .sheet-frame {
+    break-after: page;
+  }
+
+  .sheet {
+    transform: none;
+  }
+}

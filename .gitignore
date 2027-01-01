@@ -1,0 +1,27 @@
+node_modules/
+.next/
+.next-e2e/
+/public/fonts/
+/public/zxing/
+/.licenses/
+/preview-qr/
+next-env.d.ts
+*.tsbuildinfo
+/data/
+/medoteh-data/
+medoteh-backup-*
+test-results/
+playwright-report/
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+!.env.example
+# 導入の手順で、サーバーごとに作るもの
+/compose.override.yaml
+/Caddyfile
+/medoteh-certs/
+/medoteh-caddy/
+/medoteh-key/
+/medoteh-admin
+/medoteh.crt

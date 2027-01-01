@@ -1,0 +1,141 @@
+/*
+ * 色の付いたアイコンの色と線（ADR-0009）。絵は src/features/ の unit-icon.tsx と timing-icon.tsx にある。
+ * 意味は必ず隣の文字でも伝えるので、文字のような対比は求めない。
+ *
+ * - a と b は塗る色、outline は形のふち、detail は形の上の線、rim は形の外の線。
+ */
+
+[data-theme="asayake"] {
+  --icon-a: #f58f6c;
+  --icon-b: #ffd15c;
+  --icon-outline: light-dark(#232a5c, #13162c);
+  --icon-outline-width: 2.5;
+  --icon-detail: #232a5c;
+  --icon-rim: var(--ink);
+}
+
+/* 塗りを使わず、線と、1 か所だけの青で描く。 */
+[data-theme="sumiiro"] {
+  --icon-a: transparent;
+  --icon-b: var(--evening);
+  --icon-outline: var(--ink);
+  --icon-outline-width: 3;
+  --icon-detail: var(--ink);
+  --icon-rim: var(--ink);
+}
+
+[data-theme="hidamari"] {
+  --icon-a: #e58a5f;
+  --icon-b: light-dark(#f4b441, #f7c15f);
+  --icon-outline: transparent;
+  --icon-outline-width: 0;
+  --icon-detail: #5a2a14;
+  --icon-rim: light-dark(#8c3d1c, #fbeadb);
+}
+
+[data-theme="kompeito"] {
+  --icon-a: #ffb3d1;
+  --icon-b: #8fe0c8;
+  --icon-outline: light-dark(#8a3f68, #ffe9f3);
+  --icon-outline-width: 2;
+  --icon-detail: #4a1c3a;
+  --icon-rim: light-dark(#d95f95, #ffb3d1);
+}
+
+@layer components {
+  .color-icon {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 水や粉の薬は、寒色にして固形の薬と見分けやすくする。夜と食事も、朝や昼と見分けやすくする。 */
+  [data-theme="asayake"]
+    .color-icon:is(
+      [data-icon="drop"],
+      [data-icon="bottle"],
+      [data-icon="sachet"],
+      [data-icon="bedtime"],
+      [data-icon="before_meal"],
+      [data-icon="after_meal"],
+      [data-icon="clock"]
+    ) {
+    --icon-a: #a9b1f0;
+  }
+
+  /* 紙や容器は、中の色が見えるように白くする。 */
+  [data-theme="kompeito"]
+    .color-icon:is(
+      [data-icon="capsule"],
+      [data-icon="powder"],
+      [data-icon="sachet"],
+      [data-icon="cup"],
+      [data-icon="jar"]
+    ) {
+    --icon-a: #ffffff;
+    --icon-b: #ff9cc4;
+  }
+
+  /* 月は、太陽と違う色にする。 */
+  [data-theme="hidamari"] .color-icon[data-icon="bedtime"] {
+    --icon-a: light-dark(#8f9a4e, #cdd896);
+  }
+
+  [data-theme="kompeito"] .color-icon:is([data-icon="wake"], [data-icon="morning"], [data-icon="noon"]) {
+    --icon-b: #ffd23f;
+    --icon-rim: #ff9f1c;
+  }
+
+  [data-theme="kompeito"] .color-icon[data-icon="evening"] {
+    --icon-a: #ffb38a;
+  }
+
+  [data-theme="kompeito"] .color-icon[data-icon="bedtime"] {
+    --icon-a: #fff0a8;
+  }
+
+  .icon-a,
+  .icon-b {
+    fill: var(--icon-a);
+    stroke: var(--icon-outline);
+    stroke-width: var(--icon-outline-width);
+  }
+
+  .icon-b {
+    fill: var(--icon-b);
+  }
+
+  .icon-detail,
+  .icon-rim {
+    stroke: var(--icon-detail);
+    stroke-width: 3;
+  }
+
+  .icon-rim {
+    stroke: var(--icon-rim);
+  }
+
+  .icon-handle {
+    stroke: var(--icon-b);
+    stroke-width: 5;
+  }
+
+  .icon-face {
+    display: none;
+    fill: var(--icon-detail);
+  }
+
+  .icon-face path {
+    fill: none;
+    stroke: var(--icon-detail);
+    stroke-width: 1.8;
+  }
+
+  [data-theme="kompeito"] .icon-face {
+    display: inline;
+  }
+
+  [data-theme="kompeito"] .icon-under-face {
+    display: none;
+  }
+}

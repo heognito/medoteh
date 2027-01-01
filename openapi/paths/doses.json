@@ -1,0 +1,75 @@
+{
+  "/api/v1/today": {
+    "get": {
+      "summary": "今日飲む薬を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/Today" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/medications/{id}/doses": {
+    "post": {
+      "summary": "頓服を飲んだことを記録する",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/DoseInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "put": {
+      "summary": "押し忘れた回に、飲んだかどうかを答える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/DoseAnswersInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/doses": {
+    "post": {
+      "summary": "予定された回を飲んだことを、まとめて記録する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/TakenDosesInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/doses/{id}": {
+    "put": {
+      "summary": "前の回と近すぎる回を、飲むかどうかに答える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/WaitingAnswerInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "今日の「飲んだ」か「飲まなかった」の記録を取り消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

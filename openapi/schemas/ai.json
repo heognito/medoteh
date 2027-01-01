@@ -1,0 +1,327 @@
+{
+  "AiSettings": {
+    "type": "object",
+    "properties": {
+      "enabled": { "type": "boolean" },
+      "access": { "type": "string", "enum": ["server", "browser"] },
+      "connection": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "service": { "type": "string", "enum": ["openai", "ollama"] },
+              "baseUrl": { "type": "string", "maxLength": 500 },
+              "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "organization": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+                  { "type": "null" }
+                ]
+              },
+              "project": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+                  { "type": "null" }
+                ]
+              },
+              "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+              "hasApiKey": { "type": "boolean" }
+            },
+            "required": ["service", "baseUrl", "model", "organization", "project", "timeoutSeconds", "hasApiKey"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "check": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "at": { "$ref": "common.json#/Instant" },
+              "failure": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "address_not_allowed",
+                      "unreachable",
+                      "blocked",
+                      "certificate",
+                      "timeout",
+                      "unauthorized",
+                      "not_found",
+                      "busy",
+                      "bad_response",
+                      "wrong_answer"
+                    ]
+                  },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["at", "failure"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["enabled", "access", "connection", "check"],
+    "additionalProperties": false
+  },
+  "AiSwitchInput": { "type": "object", "properties": { "enabled": { "type": "boolean" } }, "required": ["enabled"] },
+  "AiConnectionInput": {
+    "type": "object",
+    "properties": {
+      "service": { "type": "string", "enum": ["openai", "ollama"] },
+      "baseUrl": { "type": "string", "maxLength": 500 },
+      "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "organization": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      },
+      "project": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      },
+      "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+      "apiKey": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["service", "baseUrl", "model", "organization", "project", "timeoutSeconds"]
+  },
+  "AiCheckInput": {
+    "type": "object",
+    "properties": {
+      "relayed": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "version": { "type": "string", "maxLength": 100 },
+              "reply": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                      "body": { "type": "string" }
+                    },
+                    "required": ["status", "body"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": { "failure": { "type": "string", "enum": ["blocked", "timeout"] } },
+                    "required": ["failure"]
+                  }
+                ]
+              }
+            },
+            "required": ["version", "reply"]
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["relayed"]
+  },
+  "AiCheck": {
+    "type": "object",
+    "properties": {
+      "settings": { "$ref": "#/AiSettings" },
+      "relay": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "version": { "type": "string" }, "request": { "$ref": "#/AiRequest" } },
+            "required": ["version", "request"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["settings", "relay"],
+    "additionalProperties": false
+  },
+  "AiRequest": {
+    "type": "object",
+    "properties": {
+      "url": { "type": "string" },
+      "method": { "type": "string", "enum": ["GET", "POST"] },
+      "headers": {
+        "type": "object",
+        "propertyNames": { "type": "string" },
+        "additionalProperties": { "type": "string" }
+      },
+      "body": { "type": ["string", "null"] },
+      "timeoutSeconds": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+    },
+    "required": ["url", "method", "headers", "body", "timeoutSeconds"],
+    "additionalProperties": false
+  },
+  "AiModelsInput": {
+    "type": "object",
+    "properties": {
+      "service": { "type": "string", "enum": ["openai", "ollama"] },
+      "baseUrl": { "type": "string", "maxLength": 500 },
+      "organization": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      },
+      "project": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      },
+      "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+      "apiKey": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[\\x21-\\x7e]+$" },
+          { "type": "null" }
+        ]
+      },
+      "reply": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                  "body": { "type": "string" }
+                },
+                "required": ["status", "body"]
+              },
+              {
+                "type": "object",
+                "properties": { "failure": { "type": "string", "enum": ["blocked", "timeout"] } },
+                "required": ["failure"]
+              }
+            ]
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["service", "baseUrl", "organization", "project", "timeoutSeconds", "reply"]
+  },
+  "AiModels": {
+    "type": "object",
+    "properties": {
+      "models": { "type": "array", "items": { "type": "string" } },
+      "failure": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "address_not_allowed",
+              "unreachable",
+              "blocked",
+              "certificate",
+              "timeout",
+              "unauthorized",
+              "not_found",
+              "busy",
+              "bad_response",
+              "wrong_answer"
+            ]
+          },
+          { "type": "null" }
+        ]
+      },
+      "request": { "anyOf": [{ "$ref": "#/AiRequest" }, { "type": "null" }] }
+    },
+    "required": ["models", "failure", "request"],
+    "additionalProperties": false
+  },
+  "AiSuggestionInput": {
+    "type": "object",
+    "properties": {
+      "codes": { "$ref": "code.json#/Codes" },
+      "record": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+      "medication": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+      "relayed": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "version": { "type": "string", "maxLength": 100 },
+              "reply": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                      "body": { "type": "string" }
+                    },
+                    "required": ["status", "body"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": { "failure": { "type": "string", "enum": ["blocked", "timeout"] } },
+                    "required": ["failure"]
+                  }
+                ]
+              }
+            },
+            "required": ["version", "reply"]
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["codes", "record", "medication", "relayed"]
+  },
+  "AiSuggestion": {
+    "type": "object",
+    "properties": {
+      "dosage": { "anyOf": [{ "$ref": "dosage.json#/Dosage" }, { "type": "null" }] },
+      "failure": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "address_not_allowed",
+              "unreachable",
+              "blocked",
+              "certificate",
+              "timeout",
+              "unauthorized",
+              "not_found",
+              "busy",
+              "bad_response",
+              "wrong_answer"
+            ]
+          },
+          { "type": "null" }
+        ]
+      },
+      "relay": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "version": { "type": "string" }, "request": { "$ref": "#/AiRequest" } },
+            "required": ["version", "request"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": ["dosage", "failure", "relay"],
+    "additionalProperties": false
+  }
+}

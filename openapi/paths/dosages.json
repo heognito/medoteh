@@ -1,0 +1,159 @@
+{
+  "/api/v1/account/timings": {
+    "put": {
+      "summary": "生活の時刻と間隔を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/TimingSettingsInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/timings": {
+    "get": {
+      "summary": "服用の時刻の設定と、自分の時刻を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/Timings" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "自分の時刻を足す",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/OwnTimingInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/OwnTiming" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/timings/{id}": {
+    "put": {
+      "summary": "自分の時刻を変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/OwnTimingInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "自分の時刻を消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/dosage-presets": {
+    "get": {
+      "summary": "保存した用法を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/dosage.json#/DosagePresetList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "用法を保存する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/dosage.json#/DosagePresetInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/dosage.json#/DosagePreset" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/dosage-presets/{id}": {
+    "put": {
+      "summary": "保存した用法を変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/dosage.json#/DosagePresetInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "保存した用法を消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/units": {
+    "get": {
+      "summary": "選べる単位を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/unit.json#/UnitList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "自分の単位を足す",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/unit.json#/UnitInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/unit.json#/Unit" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/units/{id}": {
+    "put": {
+      "summary": "自分の単位を変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/unit.json#/UnitInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "自分の単位を消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

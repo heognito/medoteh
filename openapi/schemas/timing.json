@@ -1,0 +1,139 @@
+{
+  "MealRelation": {
+    "type": "string",
+    "enum": ["before_meal", "just_before_meal", "just_after_meal", "after_meal", "between_meals"]
+  },
+  "Slot": { "type": "string", "enum": ["wake", "morning", "noon", "evening", "bedtime"] },
+  "TimingIcon": {
+    "type": "string",
+    "enum": ["wake", "morning", "noon", "evening", "bedtime", "as_needed", "mug", "bag"]
+  },
+  "TimingSettingsInput": {
+    "type": "object",
+    "properties": {
+      "times": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/Slot" },
+        "additionalProperties": { "$ref": "#/Time" },
+        "required": ["wake", "morning", "noon", "evening", "bedtime"]
+      },
+      "offsets": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "before_meal",
+            "just_before_meal",
+            "just_after_meal",
+            "after_meal",
+            "between_meals",
+            "before_bedtime"
+          ]
+        },
+        "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 240 },
+        "required": [
+          "before_meal",
+          "just_before_meal",
+          "just_after_meal",
+          "after_meal",
+          "between_meals",
+          "before_bedtime"
+        ]
+      },
+      "overrides": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slot": { "type": "string", "enum": ["morning", "noon", "evening"] },
+            "relation": { "$ref": "#/MealRelation" },
+            "time": { "$ref": "#/Time" }
+          },
+          "required": ["slot", "relation", "time"]
+        }
+      },
+      "dayEnd": { "type": "string", "enum": ["24:00", "24:30", "25:00", "25:30", "26:00", "26:30", "26:59"] }
+    },
+    "required": ["times", "offsets", "overrides", "dayEnd"]
+  },
+  "Time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+  "Timings": {
+    "type": "object",
+    "properties": {
+      "settings": { "$ref": "#/TimingSettings" },
+      "own": { "type": "array", "items": { "$ref": "#/OwnTiming" } }
+    },
+    "required": ["settings", "own"],
+    "additionalProperties": false
+  },
+  "TimingSettings": {
+    "type": "object",
+    "properties": {
+      "times": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/Slot" },
+        "additionalProperties": { "$ref": "#/Time" },
+        "required": ["wake", "morning", "noon", "evening", "bedtime"]
+      },
+      "offsets": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "before_meal",
+            "just_before_meal",
+            "just_after_meal",
+            "after_meal",
+            "between_meals",
+            "before_bedtime"
+          ]
+        },
+        "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 240 },
+        "required": [
+          "before_meal",
+          "just_before_meal",
+          "just_after_meal",
+          "after_meal",
+          "between_meals",
+          "before_bedtime"
+        ]
+      },
+      "overrides": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slot": { "type": "string", "enum": ["morning", "noon", "evening"] },
+            "relation": { "$ref": "#/MealRelation" },
+            "time": { "$ref": "#/Time" }
+          },
+          "required": ["slot", "relation", "time"],
+          "additionalProperties": false
+        }
+      },
+      "dayEnd": { "type": "string", "enum": ["24:00", "24:30", "25:00", "25:30", "26:00", "26:30", "26:59"] }
+    },
+    "required": ["times", "offsets", "overrides", "dayEnd"],
+    "additionalProperties": false
+  },
+  "OwnTiming": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+      "icon": { "$ref": "#/TimingIcon" },
+      "time": { "$ref": "#/Time" },
+      "id": { "$ref": "common.json#/Id" }
+    },
+    "required": ["name", "icon", "time", "id"],
+    "additionalProperties": false
+  },
+  "OwnTimingInput": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+      "icon": { "$ref": "#/TimingIcon" },
+      "time": { "$ref": "#/Time" }
+    },
+    "required": ["name", "icon", "time"]
+  }
+}

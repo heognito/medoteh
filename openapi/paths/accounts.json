@@ -1,0 +1,563 @@
+{
+  "/api/v1/setup": {
+    "post": {
+      "summary": "最初の管理者を作る",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/SetupInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session": {
+    "get": {
+      "summary": "ログインの状態を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/Session" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "ログインする",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/LoginInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "ログアウトする",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session/passkey": {
+    "post": {
+      "summary": "パスキーでログインする",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeySignatureInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session/passkey/options": {
+    "post": {
+      "summary": "パスキーでログインするときの条件を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeyRequest" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session/notice": {
+    "delete": {
+      "summary": "管理者による変更の知らせを確認済みにする",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session/verification": {
+    "put": {
+      "summary": "本人確認をやり直す",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/VerificationInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/session/verification/options": {
+    "post": {
+      "summary": "パスキーで本人確認をするときの条件を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeyRequest" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account": {
+    "delete": {
+      "summary": "自分のアカウントを削除する",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/password": {
+    "put": {
+      "summary": "自分のパスワードを変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/ChangePasswordInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/display": {
+    "put": {
+      "summary": "画面のテーマ、明るさ、設定の見せ方を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/DisplayInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/locale": {
+    "put": {
+      "summary": "画面の言語を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/LocaleInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/time-zone": {
+    "put": {
+      "summary": "タイムゾーンと、その決め方を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/TimeZoneInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/close-doses": {
+    "put": {
+      "summary": "移った後に近すぎる回を確かめるかを変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/CloseDosesSettingsInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/holder": {
+    "put": {
+      "summary": "手帳の持ち主の氏名を覚えるか、忘れる",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/HolderInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/stock": {
+    "put": {
+      "summary": "残量の管理のしかたを変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/StockSettingsInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/today": {
+    "put": {
+      "summary": "「今日」の画面の見せ方を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/TodaySettingsInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/ai": {
+    "get": {
+      "summary": "用法の AI 自動判別の設定を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiSettings" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "put": {
+      "summary": "用法の AI 自動判別を ON か OFF にする",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiSwitchInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/ai/connection": {
+    "put": {
+      "summary": "AI の接続先を保存する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiConnectionInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "AI の接続先と API キーを消す",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/ai/check": {
+    "post": {
+      "summary": "AI の接続先を確かめる",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiCheckInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiCheck" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/ai/models": {
+    "post": {
+      "summary": "使える AI のモデルを調べる",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiModelsInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/ai.json#/AiModels" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/notifications": {
+    "get": {
+      "summary": "通知の設定を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": {
+            "application/json": { "schema": { "$ref": "../schemas/notification.json#/NotificationSettings" } }
+          }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "put": {
+      "summary": "通知の設定を変える",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/notification.json#/NotificationInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/notifications/smtp": {
+    "put": {
+      "summary": "送信に使うメールサーバーを保存する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/notification.json#/SmtpInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "メールサーバーとパスワードを消す",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/notifications/test": {
+    "post": {
+      "summary": "自分のアドレスにテストメールを送る",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": {
+            "application/json": { "schema": { "$ref": "../schemas/notification.json#/NotificationSettings" } }
+          }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/totp": {
+    "post": {
+      "summary": "TOTP の登録を始める",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/TotpSetup" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "put": {
+      "summary": "TOTP を有効にし、予備コードを返す",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/TotpConfirmationInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/IssuedCodes" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "TOTP をやめる",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/backup-codes": {
+    "post": {
+      "summary": "予備コードを作り直す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/IssuedCodes" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/recovery-code": {
+    "post": {
+      "summary": "復旧コードを作る",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/IssuedCodes" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/passkeys": {
+    "get": {
+      "summary": "登録したパスキーを返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeyList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "ブラウザが作ったパスキーを登録する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/NewPasskeyInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/passkeys/options": {
+    "post": {
+      "summary": "パスキーを作るときの条件を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeyCreation" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/passkeys/{id}": {
+    "put": {
+      "summary": "パスキーの名前を変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/passkey.json#/PasskeyNameInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "パスキーを消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/devices": {
+    "get": {
+      "summary": "ログイン中の端末を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/DeviceList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "ほかの端末をログアウトさせる",
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/devices/{id}": {
+    "delete": {
+      "summary": "端末を 1 台ログアウトさせる",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/account/history": {
+    "get": {
+      "summary": "操作の履歴を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/History" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/server-status": {
+    "get": {
+      "summary": "証明書の状態を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/ServerStatus" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/users": {
+    "get": {
+      "summary": "アカウントの一覧を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/ManagedUserList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "アカウントを作る",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/CreateUserInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/users/{id}": {
+    "patch": {
+      "summary": "アカウントを変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/account.json#/UpdateUserInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "アカウントを削除する",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

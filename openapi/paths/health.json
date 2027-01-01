@@ -1,0 +1,17 @@
+{
+  "/api/v1/health": {
+    "get": {
+      "summary": "アプリの状態を返す",
+      "responses": {
+        "200": {
+          "description": "正常",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/health.json#/Health" } } }
+        },
+        "503": {
+          "description": "DB を使えない",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/health.json#/Health" } } }
+        }
+      }
+    }
+  }
+}

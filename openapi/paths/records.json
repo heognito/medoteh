@@ -1,0 +1,194 @@
+{
+  "/api/v1/choices": {
+    "get": {
+      "summary": "入力の候補を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Choices" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/prescriptions": {
+    "get": {
+      "summary": "記録の一覧を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/PrescriptionList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "記録を登録する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/PrescriptionInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Prescription" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/prescriptions/{id}": {
+    "get": {
+      "summary": "記録を返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Prescription" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "put": {
+      "summary": "記録を直す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/PrescriptionInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Prescription" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "記録をごみ箱に入れる",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/prescriptions/{id}/status": {
+    "put": {
+      "summary": "すべての薬の服用をやめるか、再開する",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/StatusInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/prescriptions/{id}/overlaps": {
+    "get": {
+      "summary": "ほかの記録で、今も飲んでいる同じ薬を返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Overlaps" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/trash": {
+    "get": {
+      "summary": "ごみ箱の記録を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Trash" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/trash/{id}": {
+    "delete": {
+      "summary": "ごみ箱の記録を完全に消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/trash/{id}/restoration": {
+    "post": {
+      "summary": "ごみ箱の記録を元に戻す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/medications/{id}/acquisition": {
+    "put": {
+      "summary": "未購入と購入済を切り替える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/AcquisitionInput" } } }
+      },
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Acquisition" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/medications/{id}/stock": {
+    "put": {
+      "summary": "今の残量から数え始めるか、数え直す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/StockInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/medications/{id}/status": {
+    "put": {
+      "summary": "服用をやめるか、再開する",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/StatusInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/medications/{id}/time-zone": {
+    "put": {
+      "summary": "元の場所の時刻のまま飲むかを変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/FixedTimeZoneInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

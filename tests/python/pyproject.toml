@@ -1,0 +1,30 @@
+[project]
+name = "medoteh-tests"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "cryptography>=51.0.1",
+    "fastapi>=0.168.5",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.9.0",
+    "referencing>=0.37.0",
+    "segno>=1.6.6",
+    "uvicorn>=0.58.0",
+]
+
+[tool.pytest.ini_options]
+# テストから dummy_backend と補助のモジュールを import できるようにする。
+pythonpath = [".", "tests"]
+# コンテナの起動を待つ時間が長いので、ファイルと時刻の組ごとに並べて動かす。多すぎると互いを遅くするので、数を抑える。
+addopts = "-n auto --maxprocesses 16 --dist loadgroup"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+# TypeScript の幅（prettier.config.mjs）に合わせる。
+line-length = 120

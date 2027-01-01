@@ -1,0 +1,179 @@
+{
+  "Today": {
+    "type": "object",
+    "properties": {
+      "day": { "$ref": "common.json#/Day" },
+      "doses": { "type": "array", "items": { "$ref": "#/TodayDose" } },
+      "unscheduled": { "type": "array", "items": { "$ref": "#/UnscheduledMedication" } },
+      "timesMoved": { "type": "boolean" },
+      "differences": { "type": "array", "items": { "$ref": "#/Question" } },
+      "closeDoses": { "type": "array", "items": { "$ref": "#/Question" } }
+    },
+    "required": ["day", "doses", "unscheduled", "timesMoved", "differences", "closeDoses"],
+    "additionalProperties": false
+  },
+  "TodayDose": {
+    "type": "object",
+    "properties": {
+      "medication": { "$ref": "#/TodayMedication" },
+      "key": { "type": "string" },
+      "at": { "$ref": "common.json#/Instant" },
+      "slot": { "anyOf": [{ "$ref": "timing.json#/Slot" }, { "type": "null" }] },
+      "relation": { "anyOf": [{ "$ref": "timing.json#/MealRelation" }, { "type": "null" }] },
+      "timing": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "name": { "type": "string" }, "icon": { "$ref": "timing.json#/TimingIcon" } },
+            "required": ["name", "icon"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "amount": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "takable": { "type": "boolean" },
+      "waiting": { "type": "boolean" },
+      "taken": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "common.json#/Id" },
+              "at": { "$ref": "common.json#/Instant" },
+              "cancellable": { "type": "boolean" }
+            },
+            "required": ["id", "at", "cancellable"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      },
+      "skipped": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": { "id": { "$ref": "common.json#/Id" }, "cancellable": { "type": "boolean" } },
+            "required": ["id", "cancellable"],
+            "additionalProperties": false
+          },
+          { "type": "null" }
+        ]
+      }
+    },
+    "required": [
+      "medication",
+      "key",
+      "at",
+      "slot",
+      "relation",
+      "timing",
+      "amount",
+      "takable",
+      "waiting",
+      "taken",
+      "skipped"
+    ],
+    "additionalProperties": false
+  },
+  "TodayMedication": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "prescriptionId": { "$ref": "common.json#/Id" },
+      "name": { "type": "string" },
+      "unit": { "$ref": "unit.json#/MedicationUnit" },
+      "usage": { "type": "string" },
+      "manageable": { "type": "boolean" },
+      "countable": { "type": "boolean" }
+    },
+    "required": ["id", "prescriptionId", "name", "unit", "usage", "manageable", "countable"],
+    "additionalProperties": false
+  },
+  "UnscheduledMedication": {
+    "type": "object",
+    "properties": {
+      "medication": { "$ref": "#/TodayMedication" },
+      "dosage": { "anyOf": [{ "$ref": "dosage.json#/Dosage" }, { "type": "null" }] },
+      "stock": { "$ref": "prescription.json#/MedicationStock" },
+      "intake": { "anyOf": [{ "$ref": "#/Intake" }, { "type": "null" }] }
+    },
+    "required": ["medication", "dosage", "intake"],
+    "additionalProperties": false
+  },
+  "Intake": {
+    "type": "object",
+    "properties": {
+      "amount": { "anyOf": [{ "$ref": "dosage.json#/Amount" }, { "type": "null" }] },
+      "lastTakenAt": { "anyOf": [{ "$ref": "common.json#/Instant" }, { "type": "null" }] },
+      "taken": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "at": { "$ref": "common.json#/Instant" },
+            "amount": { "$ref": "dosage.json#/Amount" },
+            "cancellable": { "type": "boolean" }
+          },
+          "required": ["id", "at", "amount", "cancellable"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["amount", "lastTakenAt", "taken"],
+    "additionalProperties": false
+  },
+  "Question": {
+    "type": "object",
+    "properties": {
+      "medication": { "$ref": "#/TodayMedication" },
+      "stock": { "$ref": "prescription.json#/MedicationStock" }
+    },
+    "required": ["medication", "stock"],
+    "additionalProperties": false
+  },
+  "DoseInput": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "allOf": [{ "pattern": "^\\d{1,6}(\\.\\d{1,5})?$" }, { "pattern": "[1-9]" }],
+        "$ref": "dosage.json#/Amount"
+      }
+    },
+    "required": ["amount"]
+  },
+  "DoseAnswersInput": {
+    "type": "object",
+    "properties": {
+      "answer": { "type": "string", "enum": ["taken", "skipped"] },
+      "doses": { "minItems": 1, "maxItems": 1000, "type": "array", "items": { "$ref": "common.json#/Id" } }
+    },
+    "required": ["answer", "doses"]
+  },
+  "TakenDosesInput": {
+    "type": "object",
+    "properties": {
+      "doses": {
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "medicationId": { "$ref": "common.json#/Id" },
+            "key": { "type": "string", "maxLength": 40 },
+            "at": { "$ref": "common.json#/Instant" }
+          },
+          "required": ["medicationId", "key", "at"]
+        }
+      }
+    },
+    "required": ["doses"]
+  },
+  "WaitingAnswerInput": {
+    "type": "object",
+    "properties": { "answer": { "type": "string", "enum": ["take", "skip"] } },
+    "required": ["answer"]
+  }
+}

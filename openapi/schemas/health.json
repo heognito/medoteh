@@ -1,0 +1,8 @@
+{
+  "Health": {
+    "type": "object",
+    "properties": { "status": { "type": "string", "enum": ["ok", "error"] } },
+    "required": ["status"],
+    "additionalProperties": false
+  }
+}

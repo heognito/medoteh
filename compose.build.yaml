@@ -1,0 +1,14 @@
+# 公開されたイメージを使わず、このフォルダーのソースコードから medoteh を作って動かす設定。
+# .env に COMPOSE_FILE=compose.build.yaml と書くと、いつもの `docker compose` がこのファイルを使う。
+# 守りの設定などは compose.yaml と同じにするため、ここには違うところだけを書く。
+name: medoteh
+
+services:
+  medoteh:
+    extends:
+      file: compose.yaml
+      service: medoteh
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: medoteh

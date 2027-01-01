@@ -1,0 +1,132 @@
+#!/bin/sh
+# medoteh のコンテナを、サーバーの上で調べて保守する道具（ADR-0006）。
+# イメージにはシェルが入っていないので、コンテナの外の docker から操作する。docker だけがあれば動く。
+# 取り出し方: docker cp medoteh:/app/medoteh-admin .
+set -eu
+# ログには、ログイン名や接続元が出ることがある。保存したものを、ほかの利用者に読ませない。
+umask 077
+
+container="${MEDOTEH_CONTAINER:-medoteh}"
+tools="${MEDOTEH_TOOLS_IMAGE:-debian:latest}"
+
+usage() {
+  cat <<'USAGE'
+使い方: ./medoteh-admin <操作>
+
+  status                状態、版、再起動の回数、使っているメモリーと容量を見る
+  logs [docker の指定]   ログを見る。例: logs --tail 100、logs --since 1h、logs --follow
+  save-logs [同上]       ログを、今のフォルダーのファイルに保存する
+  restart               再起動する
+  backup [フォルダー]    記録と鍵のバックアップを取る（初期値: 今のフォルダー）
+  restore <ファイル>     バックアップに戻す。medoteh は、その間だけ止まる
+  unlock <ログイン名>    ログインの失敗で停止したアカウントを戻す
+  shell [コマンド]       調べるための一時的なコンテナで、シェルを開く。データは読むだけ
+  root-shell [コマンド]  同じものを、root で開く。データも変えられ、apt で道具も足せる
+
+環境変数:
+  MEDOTEH_CONTAINER     コンテナの名前（初期値: medoteh）
+  MEDOTEH_TOOLS_IMAGE   shell に使うイメージ（初期値: debian:latest）
+USAGE
+}
+
+state() { docker inspect --format "$1" "$container"; }
+
+# 一時的なコンテナを、medoteh と同じデータ、プロセス、ネットワークが見えるように起動する。
+# 使い方: open_shell <:ro か空> <docker の指定>... -- [コマンド]...
+open_shell() {
+  volumes="$container$1"
+  shift
+  # 止まっているときは、プロセスとネットワークを共有できない。起動しない原因も調べられるように、データだけをつなぐ。
+  if [ "$(state '{{.State.Running}}')" = true ]; then
+    set -- --pid "container:$container" --network "container:$container" "$@"
+    echo "medoteh のファイルは /proc/1/root/app、データは /data にある。exit で終わる。" >&2
+  else
+    echo "medoteh は止まっている。データは /data にある。exit で終わる。" >&2
+  fi
+  if [ -t 0 ]; then set -- --tty "$@"; fi
+  exec docker run --rm --interactive --volumes-from "$volumes" --workdir /data "$@"
+}
+
+# medoteh の環境変数の値を返す。なければ空にする。
+env_of() { state '{{range .Config.Env}}{{println .}}{{end}}' | sed -n "s|^$1=||p"; }
+
+# 止まっている medoteh と同じイメージ、データ、利用者で、コマンドを 1 つだけ動かす。
+run_once() {
+  docker run --rm --interactive --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --volumes-from "$container" --user "$(state '{{.Config.User}}')" \
+    --env "MEDOTEH_DATA_DIR=$(env_of MEDOTEH_DATA_DIR)" \
+    --env "MEDOTEH_SECRET_KEY_FILE=$(env_of MEDOTEH_SECRET_KEY_FILE)" \
+    "$(state '{{.Image}}')" "$@"
+}
+
+command="${1:-help}"
+[ "$#" -eq 0 ] || shift
+
+case "$command" in
+  status)
+    state '状態: {{.State.Status}}{{with .State.Health}}（{{.Status}}）{{end}}
+開始: {{.State.StartedAt}}
+再起動の回数: {{.RestartCount}}
+最後の終了コード: {{.State.ExitCode}}{{if .State.OOMKilled}}（メモリー不足で止められた）{{end}}
+イメージ: {{.Config.Image}}'
+    if [ "$(state '{{.State.Running}}')" = true ]; then
+      docker exec "$container" node -e '
+        const fs = require("fs");
+        const files = fs.readdirSync("/data", { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
+        const bytes = files.reduce((sum, file) => sum + fs.statSync(file.parentPath + "/" + file.name).size, 0);
+        const disk = fs.statfsSync("/data");
+        const mb = (size) => (size / 1e6).toFixed(1) + " MB";
+        console.log("版: " + require("/app/package.json").version);
+        console.log("データ: " + mb(bytes) + "（空き " + mb(disk.bavail * disk.bsize) + "）");'
+      docker stats --no-stream --format 'CPU: {{.CPUPerc}}  メモリー: {{.MemUsage}}' "$container"
+    fi
+    ;;
+  logs) docker logs --timestamps "$@" "$container" ;;
+  save-logs)
+    file="medoteh-logs-$(date +%Y%m%d-%H%M%S).txt"
+    docker logs --timestamps "$@" "$container" > "$file" 2>&1
+    echo "$file に保存した"
+    ;;
+  restart) docker restart "$container" ;;
+  backup)
+    [ "$#" -le 1 ] || { usage >&2; exit 2; }
+    file="${1:-.}/medoteh-backup-$(date +%Y%m%d-%H%M%S).sqlite.gz"
+    # 途中で失敗したものを、正しいバックアップと間違えさせない。
+    trap 'rm -f "$file.partial"' EXIT
+    trap 'exit 1' INT TERM
+    if [ "$(state '{{.State.Status}}')" = running ]; then
+      docker exec "$container" node src/server/cli/back-up.ts > "$file.partial"
+    else
+      run_once node src/server/cli/back-up.ts > "$file.partial"
+    fi
+    mv "$file.partial" "$file"
+    echo "$file に保存した。全員の記録と鍵が入っているので、別の機器に移すときは暗号化する"
+    ;;
+  restore)
+    [ "$#" -eq 1 ] || { usage >&2; exit 2; }
+    [ -f "$1" ] && [ -r "$1" ] || { echo "$1 を読めない" >&2; exit 1; }
+    if [ "$(state '{{.HostConfig.AutoRemove}}')" = true ]; then
+      echo "docker run に --rm を付けたコンテナは、止めると消えるので復元できない。--rm を付けずに起動し直す" >&2
+      exit 1
+    fi
+    # 失敗しても、途中でやめても、動いていたものは元のデータで動かし直す。
+    case "$(state '{{.State.Status}}')" in
+      running | restarting) trap 'docker start "$container" > /dev/null' EXIT ;;
+    esac
+    trap 'exit 1' INT TERM
+    docker stop "$container" > /dev/null
+    run_once node src/server/cli/restore.ts < "$1"
+    trap - EXIT
+    docker start "$container" > /dev/null
+    echo "medoteh を起動した。全員がログインし直す。バックアップより後の変更は、共有の停止や削除も含めて取り消されている"
+    ;;
+  unlock)
+    [ "$#" -eq 1 ] || { usage >&2; exit 2; }
+    docker exec "$container" node src/server/cli/unlock.ts "$1"
+    ;;
+  # 普段は、medoteh と同じ利用者で、権限を持たせず、データも変えられないようにする。
+  shell) open_shell :ro --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges "$tools" "$@" ;;
+  root-shell) open_shell "" "$tools" "$@" ;;
+  help | -h | --help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

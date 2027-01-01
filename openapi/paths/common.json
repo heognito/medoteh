@@ -1,0 +1,10 @@
+{
+  "parameters": { "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } },
+  "responses": {
+    "Done": { "description": "成功" },
+    "Failure": {
+      "description": "失敗",
+      "content": { "application/json": { "schema": { "$ref": "../schemas/error.json#/Error" } } }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# コミットする変更を整形し、`openapi/` を作り直して、コミットに入れ直す（ADR-0005）。
+# `npm install` か `npm ci` の prepare が、このフォルダーを core.hooksPath に設定する。
+set -e
+npx --no-install lint-staged
+# 整形した後の内容から作る。
+sh scripts/openapi/stage.sh

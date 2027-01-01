@@ -1,0 +1,210 @@
+{
+  "ShareList": {
+    "type": "object",
+    "properties": {
+      "shares": { "type": "array", "items": { "$ref": "#/Share" } },
+      "choices": {
+        "type": "object",
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "id": { "$ref": "common.json#/Id" }, "name": { "type": "string" } },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          },
+          "institutions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "$ref": "common.json#/Id" },
+                "kind": { "type": "string", "enum": ["hospital", "pharmacy"] },
+                "name": { "type": "string" }
+              },
+              "required": ["id", "kind", "name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["conditions", "institutions"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["shares", "choices"],
+    "additionalProperties": false
+  },
+  "Share": {
+    "type": "object",
+    "properties": {
+      "whole": { "type": "boolean" },
+      "prescriptionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "conditionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "institutionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "fromDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "toDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "permissions": { "$ref": "#/SharePermissions" },
+      "deletable": { "type": "boolean" },
+      "mail": { "type": "string", "enum": ["none", "without_names", "with_names"] },
+      "expiresOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "id": { "$ref": "common.json#/Id" },
+      "loginName": { "type": "string" },
+      "expired": { "type": "boolean" }
+    },
+    "required": [
+      "whole",
+      "prescriptionIds",
+      "conditionIds",
+      "institutionIds",
+      "fromDay",
+      "toDay",
+      "permissions",
+      "deletable",
+      "mail",
+      "expiresOn",
+      "id",
+      "loginName",
+      "expired"
+    ],
+    "additionalProperties": false
+  },
+  "SharePermissions": {
+    "type": "object",
+    "properties": {
+      "content": { "type": "string", "enum": ["view", "edit"] },
+      "conditions": { "type": "string", "enum": ["none", "view", "edit"] },
+      "payments": { "type": "string", "enum": ["none", "view", "edit"] },
+      "schedule": { "type": "string", "enum": ["none", "view", "edit"] },
+      "stock": { "type": "string", "enum": ["none", "view", "edit"] },
+      "note": { "type": "string", "enum": ["none", "view", "edit"] }
+    },
+    "required": ["content", "conditions", "payments", "schedule", "stock", "note"],
+    "additionalProperties": false
+  },
+  "ShareInput": {
+    "type": "object",
+    "properties": {
+      "whole": { "type": "boolean" },
+      "prescriptionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "conditionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "institutionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "fromDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "toDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "permissions": { "$ref": "#/SharePermissionsInput" },
+      "deletable": { "type": "boolean" },
+      "mail": { "type": "string", "enum": ["none", "without_names", "with_names"] },
+      "expiresOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "loginName": { "type": "string", "minLength": 1, "maxLength": 50 }
+    },
+    "required": [
+      "whole",
+      "prescriptionIds",
+      "conditionIds",
+      "institutionIds",
+      "fromDay",
+      "toDay",
+      "permissions",
+      "deletable",
+      "mail",
+      "expiresOn",
+      "loginName"
+    ]
+  },
+  "SharePermissionsInput": {
+    "type": "object",
+    "properties": {
+      "content": { "type": "string", "enum": ["view", "edit"] },
+      "conditions": { "type": "string", "enum": ["none", "view", "edit"] },
+      "payments": { "type": "string", "enum": ["none", "view", "edit"] },
+      "schedule": { "type": "string", "enum": ["none", "view", "edit"] },
+      "stock": { "type": "string", "enum": ["none", "view", "edit"] },
+      "note": { "type": "string", "enum": ["none", "view", "edit"] }
+    },
+    "required": ["content", "conditions", "payments", "schedule", "stock", "note"]
+  },
+  "ShareUpdateInput": {
+    "type": "object",
+    "properties": {
+      "whole": { "type": "boolean" },
+      "prescriptionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "conditionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "institutionIds": { "maxItems": 500, "type": "array", "items": { "$ref": "common.json#/Id" } },
+      "fromDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "toDay": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] },
+      "permissions": { "$ref": "#/SharePermissionsInput" },
+      "deletable": { "type": "boolean" },
+      "mail": { "type": "string", "enum": ["none", "without_names", "with_names"] },
+      "expiresOn": { "anyOf": [{ "$ref": "common.json#/Day" }, { "type": "null" }] }
+    },
+    "required": [
+      "whole",
+      "prescriptionIds",
+      "conditionIds",
+      "institutionIds",
+      "fromDay",
+      "toDay",
+      "permissions",
+      "deletable",
+      "mail",
+      "expiresOn"
+    ]
+  },
+  "HandbookList": {
+    "type": "object",
+    "properties": {
+      "handbooks": { "type": "array", "items": { "$ref": "#/Handbook" } },
+      "mailStops": { "type": "array", "items": { "$ref": "#/MailStop" } }
+    },
+    "required": ["handbooks", "mailStops"],
+    "additionalProperties": false
+  },
+  "Handbook": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "loginName": { "type": "string" },
+      "name": { "type": ["string", "null"] },
+      "timeZone": { "type": ["string", "null"] },
+      "newRecord": { "anyOf": [{ "$ref": "prescription.json#/Editable" }, { "type": "null" }] },
+      "mails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "common.json#/Id" },
+            "sharedAt": { "$ref": "common.json#/Instant" },
+            "allowed": { "type": "boolean" },
+            "named": { "type": "boolean" },
+            "enabled": { "type": "boolean" }
+          },
+          "required": ["id", "sharedAt", "allowed", "named", "enabled"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["id", "loginName", "name", "timeZone", "newRecord", "mails"],
+    "additionalProperties": false
+  },
+  "MailStop": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.json#/Id" },
+      "name": { "type": "string" },
+      "stoppedAt": { "$ref": "common.json#/Instant" }
+    },
+    "required": ["id", "name", "stoppedAt"],
+    "additionalProperties": false
+  },
+  "HandbookNameInput": {
+    "type": "object",
+    "properties": { "name": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 50 }, { "type": "null" }] } },
+    "required": ["name"]
+  },
+  "HandbookMailInput": {
+    "type": "object",
+    "properties": { "share": { "$ref": "common.json#/Id" }, "enabled": { "type": "boolean" } },
+    "required": ["share", "enabled"]
+  }
+}

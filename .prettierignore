@@ -1,0 +1,7 @@
+# 道具が作るファイル。整形すると、作り直すたびに差分が出る。
+package-lock.json
+drizzle/
+
+# 配布元のまま置くデータ
+scripts/licenses/texts/
+src/server/common-passwords.json

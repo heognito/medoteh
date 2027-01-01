@@ -1,0 +1,172 @@
+{
+  "/api/v1/shares": {
+    "get": {
+      "summary": "自分が作った共有を返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/ShareList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "自分の記録を、ほかの利用者に共有する",
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/ShareInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/shares/{id}": {
+    "put": {
+      "summary": "共有の範囲、権限、期限を変える",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/ShareUpdateInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "共有をやめる",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks": {
+    "get": {
+      "summary": "共有を受けて、今見られる手帳と、止まった薬の知らせを返す",
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/HandbookList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}": {
+    "put": {
+      "summary": "手帳の持ち主に、自分だけに見える表示名を付ける",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/HandbookNameInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "delete": {
+      "summary": "受けた共有を、自分から外す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}/mail": {
+    "put": {
+      "summary": "受けた共有 1 件の、薬の知らせを ON か OFF にする",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/share.json#/HandbookMailInput" } } }
+      },
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/mail-stops/{id}": {
+    "delete": {
+      "summary": "薬の知らせが止まったことを、確かめたものとして消す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "204": { "$ref": "common.json#/responses/Done" },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}/prescriptions": {
+    "get": {
+      "summary": "ほかの人の手帳の、共有された記録を返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/PrescriptionList" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    },
+    "post": {
+      "summary": "ほかの人の手帳に、記録を登録する",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "requestBody": {
+        "required": true,
+        "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/PrescriptionInput" } } }
+      },
+      "responses": {
+        "201": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Prescription" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}/choices": {
+    "get": {
+      "summary": "ほかの人の手帳に記録を書くときの、入力の候補を返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/prescription.json#/Choices" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}/timings": {
+    "get": {
+      "summary": "ほかの人の、服用の時刻の設定と、足した時刻を返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/timing.json#/Timings" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  },
+  "/api/v1/handbooks/{id}/today": {
+    "get": {
+      "summary": "ほかの人が今日飲む薬のうち、共有されたものを返す",
+      "parameters": [{ "$ref": "common.json#/parameters/Id" }],
+      "responses": {
+        "200": {
+          "description": "成功",
+          "content": { "application/json": { "schema": { "$ref": "../schemas/today.json#/Today" } } }
+        },
+        "default": { "$ref": "common.json#/responses/Failure" }
+      }
+    }
+  }
+}

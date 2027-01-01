@@ -1,0 +1,168 @@
+# `v1.0.0` のようなタグを送ったら、x64 と arm64 のイメージを実機で作って GHCR に送り、リリースの下書きを作る（ADR-0007）。
+# 下書きを公開するのは人が行う。公開すると latest.yml が動く。
+# テストはしない。タグを送る前に、手元ですべてのテストを通しておく。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+# 初めは読むことだけを許す。書き込む権限は、要るジョブだけに渡す。
+permissions:
+  contents: read
+
+# 2 つの版を続けてリリースしても、順に公開する。途中で止めると、一部だけが公開されうる。
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/heognito/medoteh
+
+jobs:
+  check:
+    # GitHub のほかにも、このフォルダーを読むサービスがある（Gitea など）ので、GitHub の外では何もしない。
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # main に入っているかを調べるために、履歴もすべて取る。
+          fetch-depth: 0
+      - name: タグ、版、CHANGELOG が合うことを確かめる
+        id: check
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$(jq -r .version package.json)" ]; then
+            echo "::error::タグ $GITHUB_REF_NAME と package.json の版が違う"
+            exit 1
+          fi
+          if ! grep -qF "## [$version] - " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md に $version がない"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::main に入っていないコミットのタグである"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: イメージを作る
+        # Debian の更新を取りこぼさないよう、土台を取り直す。
+        run: docker build --pull --provenance=false -f docker/Dockerfile -t "medoteh:${{ matrix.arch }}" .
+      - name: イメージを公開のジョブに渡す
+        run: docker save "medoteh:${{ matrix.arch }}" | gzip > image.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.arch }}
+          path: image.tar.gz
+          retention-days: 1
+
+  push:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: ログインする
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: 公開した版を上書きしない
+        # 同じ版のまま作り直すと、公開したソースコードと合わなくなる（ADR-0007）。
+        run: |
+          if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "::error::$VERSION はもう公開されている。直すなら版を上げる"
+            exit 1
+          fi
+      - name: 2 つの CPU で、Debian のパッケージの版が同じことを確かめる
+        # ソースコードのイメージは 1 つなので、違うと片方の分が足りなくなる。違ったら、初めからやり直す。
+        run: |
+          for arch in amd64 arm64; do
+            docker load -i "image-$arch/image.tar.gz"
+            id="$(docker create --platform "linux/$arch" "medoteh:$arch")"
+            docker cp "$id:/var/lib/dpkg/status.d" "packages-$arch"
+            docker rm -v "$id"
+            grep -rhE '^(Package|Source|Version|Built-Using|Static-Built-Using):' "packages-$arch" | sort > "$arch.txt"
+          done
+          diff amd64.txt arm64.txt
+      - name: ソースコードを先に公開する
+        run: |
+          docker tag medoteh:amd64 "$IMAGE:$VERSION"
+          node scripts/debian-sources/build.ts "$IMAGE:$VERSION"
+          docker push "$IMAGE-debian-sources:$VERSION"
+      - name: イメージを送る
+        # latest は、リリースを公開したときに latest.yml が付ける。下書きの版を、latest を使っている人に配らない。
+        run: |
+          for arch in amd64 arm64; do
+            docker tag "medoteh:$arch" "$IMAGE:$VERSION-$arch"
+            docker push "$IMAGE:$VERSION-$arch"
+          done
+          docker buildx imagetools create -t "$IMAGE:$VERSION" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+
+  draft:
+    # 下書きを作れなかったときに、イメージを送り直さず、このジョブだけをやり直せるように分ける。
+    needs: [check, push]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: CHANGELOG から説明を作る
+        run: |
+          awk -v start="## [$VERSION] - " '
+            index($0, start) == 1 { found = 1; next }
+            /^## \[/ { found = 0 }
+            found
+          ' CHANGELOG.md > notes.md
+          cat >> notes.md << EOF
+
+          ### Container image
+
+          \`$IMAGE:$VERSION\` (linux/amd64, linux/arm64)
+
+          - [Installation guide (Japanese)](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/operations/install.md)
+          - [Source code of the bundled Debian packages](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/SOURCE_CODE.md)
+          EOF
+      - name: リリースの下書きを作る
+        run: |
+          options=(--draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md)
+          # 1.1.0-rc.1 のような版は、正式版として扱わない。
+          case "$VERSION" in *-*) options+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" "${options[@]}"

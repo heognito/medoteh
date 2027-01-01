@@ -1,0 +1,40 @@
+# 公開されたイメージで medoteh を動かす設定。使い方は docs/operations/install.md にある。
+# ソースコードから自分で作るときは、compose.build.yaml を使う。
+# このファイルは更新で書き換わるので、直接は変えない。値は .env に、構成の変更は compose.override.yaml に書く。
+name: medoteh
+
+services:
+  medoteh:
+    image: ghcr.io/heognito/medoteh:${MEDOTEH_VERSION:-latest}
+    # medoteh-admin が、この名前でコンテナを探す。
+    container_name: medoteh
+    restart: unless-stopped
+
+    # 乗っ取られたときの被害を小さくする（S-19）。どれも外さない。
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+
+    ports:
+      - "${MEDOTEH_PORT:-3443}:3443"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - type: bind
+        source: ./medoteh-data
+        target: /data
+        bind:
+          # 自動で作らせると root のものになり、medoteh が書き込めない。先に作り忘れたら、ここで止める。
+          create_host_path: false
+
+    # ログでディスクがいっぱいになるのを防ぐ。
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"

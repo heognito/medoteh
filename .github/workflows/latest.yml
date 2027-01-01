@@ -1,0 +1,31 @@
+# リリースを公開したら、そのイメージに latest を付ける（ADR-0007）。イメージは release.yml が先に送ってある。
+name: latest
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latest
+  cancel-in-progress: false
+
+jobs:
+  latest:
+    # GitHub の外では何もしない。正式版でない版を、latest を使っている人に配らない。
+    if: github.server_url == 'https://github.com' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      - name: latest を付ける
+        env:
+          IMAGE: ghcr.io/heognito/medoteh
+          TAG: ${{ github.event.release.tag_name }}
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:${TAG#v}"
