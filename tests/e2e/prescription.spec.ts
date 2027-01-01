@@ -63,6 +63,26 @@ test("前に使った名前の候補を、右端のボタンで開いて選べ�
   await expect(page.getByLabel("医療機関")).toHaveValue("新しい病院");
 });
 
+test("縦に長い画面でも、候補を開くボタンを欄の中に置く", async ({ page, request }) => {
+  // 3 つの欄のすべてに候補が出る記録にする。
+  const names = { hospital: "見本病院", pharmacy: "見本薬局", conditions: ["見本の症状"] };
+  const empty = { visitedOn: null, hospitalPaidYen: null, pharmacyPaidYen: null, note: "", medications: [] };
+  const record = { kind: "visit", dispensedOn: "2026-04-01", ...names, ...empty };
+  await request.post("http://127.0.0.1:3101/api/v1/prescriptions", { data: record });
+  // 欄をすべて並べても高さが余る大きさにする。余りを欄に分けると、ボタンだけが下に離れる。
+  await page.setViewportSize({ width: 1440, height: 1600 });
+  await page.goto("/prescriptions/new");
+  const openers = page.getByRole("button", { name: "候補を開く" });
+  await expect(openers).toHaveCount(3);
+  for (const [index, label] of ["医療機関", "薬局", "病気・症状 1"].entries()) {
+    const opener = (await openers.nth(index).boundingBox())!;
+    const field = (await page.getByLabel(label, { exact: true }).boundingBox())!;
+    expect.soft(opener.y, label).toBeGreaterThanOrEqual(field.y);
+    expect.soft(opener.y + opener.height, label).toBeLessThanOrEqual(field.y + field.height);
+    expect.soft(opener.x + opener.width, label).toBeLessThanOrEqual(field.x + field.width);
+  }
+});
+
 test("1 回の受診に、処方薬と市販薬を混ぜて登録する", async ({ page }) => {
   await page.goto("/prescriptions/new");
   await page.getByLabel("受診日").fill("2026-04-01");

@@ -631,28 +631,31 @@ export function PrescriptionForm({
           {t("fromCode")}
         </Link>
       )}
-      {step === 0 && <RecordFields can={can} choices={choices} draft={draft} isNew={!record} onChange={change} />}
-      {step === 1 && (
-        <MedicationList
-          aiResults={imported?.aiResults}
-          can={can}
-          choices={choices}
-          draft={draft}
-          isValid={isValid}
-          onChange={change}
-        />
-      )}
-      {step === 2 && (
-        <>
-          {paysHere && (
-            <div className="flex gap-3">
-              <TextField {...YEN} label={t("hospitalPaid")} {...bind("hospitalPaidYen")} />
-              <TextField {...YEN} label={t("pharmacyPaid")} {...bind("pharmacyPaidYen")} />
-            </div>
-          )}
-          {notable && <TextArea label={t("note")} maxLength={2000} {...bind("note")} />}
-        </>
-      )}
+      {/* フォームは画面の高さまで広がる。余った高さで欄が伸びると、欄に重ねたボタンがずれるので、伸びない枠に入れる。 */}
+      <div className="flex flex-col gap-5">
+        {step === 0 && <RecordFields can={can} choices={choices} draft={draft} isNew={!record} onChange={change} />}
+        {step === 1 && (
+          <MedicationList
+            aiResults={imported?.aiResults}
+            can={can}
+            choices={choices}
+            draft={draft}
+            isValid={isValid}
+            onChange={change}
+          />
+        )}
+        {step === 2 && (
+          <>
+            {paysHere && (
+              <div className="flex gap-3">
+                <TextField {...YEN} label={t("hospitalPaid")} {...bind("hospitalPaidYen")} />
+                <TextField {...YEN} label={t("pharmacyPaid")} {...bind("pharmacyPaidYen")} />
+              </div>
+            )}
+            {notable && <TextArea label={t("note")} maxLength={2000} {...bind("note")} />}
+          </>
+        )}
+      </div>
       <ErrorMessage code={error} />
       <div className="mt-auto flex gap-3 *:flex-1">
         {step > 0 && !record && <Button onClick={() => moveTo(step - 1)}>{t("previous")}</Button>}
