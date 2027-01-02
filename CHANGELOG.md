@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2027-01-02
+
+### Fixes
+
+- Keep suggestion buttons inside their fields (prescriptions)
+- Explain that second directions are left out (codes). Records imported with 1.0.0 may lack such lines without a warning. Open "QR の原文を見る" on the record to compare it with the original.
+- Update jahis-techo-codec to 1.1.0 (codecs). Crafted QR codes can no longer use up the memory, and more kinds of left-out lines are reported.
+
+### Other
+
+- Reuse unchanged Debian source images (release)
+
 ## [1.0.0] - 2027-01-01
 
 The first public release. The user interface is in Japanese only.

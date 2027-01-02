@@ -1,6 +1,6 @@
 {
   "name": "medoteh",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "セルフホスト型の薬手帳アプリ",
   "license": "Apache-2.0",
