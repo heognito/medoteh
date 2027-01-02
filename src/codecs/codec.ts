@@ -166,8 +166,11 @@ export interface MedicationCodeCodec {
    * @param payloads 1 つの組のすべての部分。番号の順に並べる
    */
   join(payloads: readonly Uint8Array[]): Uint8Array;
-  /** 全体が揃ったデータを読む。 */
-  decode(payload: Uint8Array): DecodedCode;
+  /**
+   * 全体が揃ったデータを読む。
+   * @returns 読み取った内容。同じ内容の繰り返しが多く、小さなデータから巨大な結果ができるなら、読まずに `null`（S-23）
+   */
+  decode(payload: Uint8Array): DecodedCode | null;
   /**
    * 保存した原文を、見出しを付けて利用者に見せる形に直す（R-24a）。
    * {@link decode} が使わない項目と、知らない項目も落とさない。見出しは規格の用語なので、翻訳しない（ADR-0010）。

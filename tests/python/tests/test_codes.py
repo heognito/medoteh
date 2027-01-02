@@ -315,6 +315,11 @@ def test_rejects_hostile_input(server: Server, api: Api) -> None:
     # 薬と注意を増やした QR で、大きな応答を作らせない。
     many = [line for _ in range(101) for line in ("201,1,a,1,g", "391,1,b")]
     assert read(api, encode([VERSION, "5,20260401", *many])).status_code == 400
+    # 長い患者の行を、調剤日ごとに繰り返させる。小さな QR からメモリーを使い切る結果を作らせず、不具合（500）にもしない。
+    repeated = encode([VERSION, "1," + "a" * 23_000, *["5,20260401"] * 2_000])
+    body = {"codes": [repeated], "record": 0, "prescription": prescription()}
+    for response in (read(api, repeated), api("post", "/code-imports", body)):
+        assert (response.status_code, response.json()["error"]["code"]) == (400, "invalid_request")
     assert read(server.connect(), code).status_code == 401
     # 埋め込まれた HTML も、ただの文字として返す。
     [record] = records(api, encode(simple("<script>alert(1)</script>")))

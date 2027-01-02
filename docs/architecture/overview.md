@@ -46,7 +46,7 @@ flowchart LR
 | 画面と API                   | Next.js（App Router）、React        | 16.5.3、19.3.1  |
 | DB                           | Drizzle ORM、better-sqlite3         | 0.45.4、13.2.0  |
 | QR                           | zxing-wasm                          | 3.1.9           |
-| JAHIS のデータの解析         | jahis-techo-codec                   | 1.0.0           |
+| JAHIS のデータの解析         | jahis-techo-codec                   | 1.1.0           |
 | メール                       | Nodemailer                          | 11.4.1          |
 | 入力の検証                   | Zod                                 | 4.6.7           |
 | 文言                         | next-intl                           | 4.17.5          |

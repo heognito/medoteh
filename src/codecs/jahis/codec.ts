@@ -2,6 +2,7 @@ import {
   describe,
   getSplitPart,
   isJahisTc,
+  JahisTcError,
   joinParts,
   layOutSlips,
   parse,
@@ -87,6 +88,8 @@ const toItems = (items: readonly SlipItem[]): LaidOutItem[] =>
  *
  * 解析は jahis-techo-codec に任せ、ここでは結果をこのアプリの形に直すだけにする。文字コードは仕様書どおり Shift_JIS とする。
  * どの関数も {@link MedicationCodeCodec.detect} を通ったデータだけを受け取るので、規格が違うという例外は起きない。
+ * 繰り返しが多すぎるという例外（`too_complex`）は、外から来たデータを初めて読む `decode` だけで起きる。
+ * `layOut` が受け取る原文は 1 件の記録だけを持ち、患者の行を記録ごとに繰り返すことがない。
  */
 export const jahisCodec: MedicationCodeCodec = {
   id: "jp.jahis.tc",
@@ -95,8 +98,14 @@ export const jahisCodec: MedicationCodeCodec = {
   join: (payloads) => joinParts(payloads),
 
   decode(payload) {
-    const { patient, records } = parse(payload);
-    return { patient: patient && { name: patient.name, kana: patient.kana }, records: records.map(toRecord) };
+    try {
+      const { patient, records } = parse(payload);
+      return { patient: patient && { name: patient.name, kana: patient.kana }, records: records.map(toRecord) };
+    } catch (error) {
+      // 細工したデータで起こせるので、不具合（500）にせず、使う側に断らせる。ほかの例外は不具合なので、そのまま投げる。
+      if (error instanceof JahisTcError && error.code === "too_complex") return null;
+      throw error;
+    }
   },
 
   describe(payload) {

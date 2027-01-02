@@ -26,7 +26,7 @@ RUN set -eu; \
 FROM node AS build
 ENV PATH=/opt/node/bin:$PATH NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 # npm 11 は binding.gyp を見つけると better-sqlite3 をコンパイルしようとする。
 # 同梱のバイナリで動くので、コンパイラーを入れずに、スクリプトの実行を止める。
 RUN npm ci --ignore-scripts

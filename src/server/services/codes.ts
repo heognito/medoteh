@@ -89,7 +89,9 @@ function readCodes(codes: readonly string[]): { records: ReadRecord[]; progress:
     return { records: [], progress: only.progress };
   }
   const records = wholes.flatMap(({ codec, payload }) => {
-    const { patient, records } = codec.decode(payload);
+    const decoded = codec.decode(payload);
+    if (!decoded) throw new AppError("invalid_request");
+    const { patient, records } = decoded;
     return records.map((record) => ({
       codec: codec.id,
       patient: patient?.name ? patient : null,
