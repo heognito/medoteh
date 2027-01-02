@@ -119,8 +119,14 @@ jobs:
       - name: ソースコードを先に公開する
         run: |
           docker tag medoteh:amd64 "$IMAGE:$VERSION"
-          node scripts/debian-sources/build.ts "$IMAGE:$VERSION"
-          docker push "$IMAGE-debian-sources:$VERSION"
+          same="$(node scripts/debian-sources/published.ts "$IMAGE:$VERSION")"
+          if [ -n "$same" ]; then
+            # Debian が前の版から変わっていなければ、作らずに、同じイメージにこの版のタグも付ける。
+            docker buildx imagetools create --prefer-index=false -t "$IMAGE-debian-sources:$VERSION" "$same"
+          else
+            node scripts/debian-sources/build.ts "$IMAGE:$VERSION"
+            docker push "$IMAGE-debian-sources:$VERSION"
+          fi
       - name: イメージを送る
         # latest は、リリースを公開したときに latest.yml が付ける。下書きの版を、latest を使っている人に配らない。
         run: |
