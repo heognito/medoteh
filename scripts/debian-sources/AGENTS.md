@@ -8,4 +8,6 @@
 - 1 件でも取れなければ失敗させる。足りないまま残ると、求められたときまで気づけない。
 - `medoteh-debian-sources` は手元だけに置く。土台の Debian の分のソースコードまで渡すことになるので、公開しない。
 - 公開するのは、`public.Dockerfile` で作る `ghcr.io/heognito/medoteh-debian-sources:<medoteh の版>` だけとする。`scratch` の上に、Debian が配っているままのソースだけを入れる。プログラムを足さない。
+- `published.ts` は、前の版と一緒に公開したイメージのラベル（入っているソースの一覧）を読み、同じ中身なら、作り直さずに使わせる。調べられないときは作る。
+- 公開するイメージの中身を `public.Dockerfile` や `fetch.sh` で変えたら、`sources.ts` の `LABEL` の名前も変える。一覧が同じだと、前の中身のものが使われ続ける。
 - この道具は送信しない。送るのは `release` のワークフローだけとする（[ADR-0007](../../docs/adr/delivery/0007-publish-on-github.md)）。

@@ -8,57 +8,14 @@
  * `ghcr.io/heognito/medoteh:<版>` のような、公開するイメージを渡すと、一緒に公開するソースのイメージ
  * （`ghcr.io/heognito/medoteh-debian-sources:<版>`）も手元に作る。送るのは release のワークフローが行う（ADR-0007）。
  */
-import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { docker, evaluate, LABEL, sourcesIn } from "./sources.ts";
 
 const NAME = "medoteh-debian-sources";
-/** 集めたソースの一覧を書いておくラベル。中を開かずに、足りるかどうかを調べるために使う。 */
-const LABEL = "medoteh.debian-sources";
 /** 公開するイメージの置き場所。ここのものを渡されたときだけ、公開するソースのイメージも作る。 */
 const PUBLIC = "ghcr.io/heognito/medoteh";
-
-/**
- * docker コマンドを実行する。
- * @returns 標準出力。`show` なら画面に出し、空文字を返す
- * @throws {Error} コマンドが失敗したとき
- */
-function docker(args: readonly string[], { show = false } = {}): string {
-  const result = spawnSync("docker", args, {
-    encoding: "utf8",
-    stdio: ["ignore", show ? "inherit" : "pipe", "inherit"],
-  });
-  if (result.status !== 0) throw new Error(`docker ${args[0]} が失敗した`);
-  return result.stdout?.trim() ?? "";
-}
-
-/** 調べるイメージの中の Node.js で、短いスクリプトを動かす。イメージにシェルや dpkg は入っていない（ADR-0006）。 */
-const evaluate = (image: string, script: string) =>
-  docker(["run", "--rm", "--network", "none", "--entrypoint", "node", image, "-e", script]);
-
-/** 残してあるパッケージの記録（docker/rootfs.sh）を、1 件ずつ文字列で返すスクリプト。 */
-const READ_RECORDS = `const fs = require("fs"), folder = "/var/lib/dpkg/status.d/";
-  console.log(JSON.stringify(fs.readdirSync(folder).map((name) => fs.readFileSync(folder + name, "utf8"))))`;
-
-/**
- * イメージを作るのに使われたソースを、`名前=版` の形で返す。
- * パッケージに取り込まれた別のソース（Built-Using と Static-Built-Using）も含める。Rust のプログラムなどに要る。
- */
-function sourcesIn(image: string): string[] {
-  const records = JSON.parse(evaluate(image, READ_RECORDS)) as string[];
-  const found = records.flatMap((record) => {
-    const field = (name: string) => new RegExp(`^${name}: (.*)$`, "m").exec(record)?.[1];
-    // Source は、名前か版がパッケージと違うときだけ書かれる。版は、違うときだけ括弧に入る。
-    const [source, own] = (field("Source") ?? field("Package")!).split(/[ ()]+/);
-    const embedded = `${field("Built-Using") ?? ""}, ${field("Static-Built-Using") ?? ""}`;
-    return [
-      `${source}=${own || field("Version")}`,
-      ...[...embedded.matchAll(/([^\s,]+) \(= ([^)]+)\)/g)].map(([, name, version]) => `${name}=${version}`),
-    ];
-  });
-  return [...new Set(found)].sort();
-}
 
 /** 今までに作ったイメージのタグと、入っているソースを返す。 */
 function existing(): { readonly tag: string; readonly sources: ReadonlySet<string> }[] {
@@ -79,6 +36,8 @@ const debian = read("/etc/debian_version");
 const images = existing();
 const covering = images.find((item) => sources.every((source) => item.sources.has(source)));
 let kept = covering?.tag;
+/** 手元に残すイメージに入っているソース。前からあるイメージには、今は使わないものも入っていることがある。 */
+const contents = covering ? [...covering.sources] : sources;
 
 if (covering) {
   console.log(`${image} のソースは ${NAME}:${covering.tag} にすべてある。新しく作らない。`);
@@ -121,7 +80,8 @@ if (image.startsWith(`${PUBLIC}:`)) {
   const target = `${PUBLIC}-debian-sources:${version}`;
   const file = path.join(import.meta.dirname, "public.Dockerfile");
   // 使うのは手元のイメージの中身だけなので、文脈には、この道具のフォルダーを渡す。
-  const build = ["build", "-f", file, "--build-arg", `SOURCES=${NAME}:${kept}`, "-t", target, import.meta.dirname];
-  docker(build, { show: true });
+  // 次のリリースで published.ts が、中身の同じものを探せるように、一覧をラベルにも書く。
+  const options = ["--build-arg", `SOURCES=${NAME}:${kept}`, "--label", `${LABEL}=${contents.join(" ")}`];
+  docker(["build", "-f", file, ...options, "-t", target, import.meta.dirname], { show: true });
   console.log(`${target} を作った。medoteh のイメージより先に公開する: docker push ${target}`);
 }
