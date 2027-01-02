@@ -198,4 +198,20 @@ export const previewCodes = (now: number): PreviewCode[] => [
       ]),
     ],
   },
+  {
+    file: "8-二つ目の用法.png",
+    steps:
+      "見本錠Ａ に用法が 2 つ書かれている。用法には 1 つ目の「朝食後」だけが出て、画面に出ない項目があると知らせる。" +
+      "登録した後に、記録の「QR の原文を見る」で、2 つ目の「夕食後」を確かめられる。",
+    contents: [
+      jahisBytes([
+        ...patient("見本 太郎"),
+        `5,${dateOf(now, 0)},1`,
+        PHARMACY,
+        HOSPITAL,
+        ...usageDrug(1, "見本錠Ａ", 1, "【分１ 朝食後服用】"),
+        "301,1,【分１ 夕食後服用】,14,日分,1,1,,1",
+      ]),
+    ],
+  },
 ];

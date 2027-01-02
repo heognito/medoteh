@@ -187,6 +187,32 @@ def test_lines_before_the_first_date_are_reported(api: Api) -> None:
     assert otc["warnings"] == ["kept_in_original"]
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "301,1,【分１ 就寝前】,14,日分,1,1,,1",
+        "301,9,薬のない用法,7,日分,1,1,,1",
+        "55,薬のない医師,内科,1",
+        PHARMACY.replace("駅前店", "別の店"),
+        HOSPITAL.replace("見本病院", "別の病院"),
+    ],
+)
+def test_lines_without_a_place_are_reported(api: Api, line: str) -> None:
+    """記録に入れる場所のない行は、黙って落とさずに知らせる。読めたほかの内容は変えない。"""
+    [expected] = records(api, encode(simple()))
+    assert expected["warnings"] == []
+    [record] = records(api, encode([*simple(), line]))
+    assert record == {**expected, "warnings": ["kept_in_original"]}
+
+
+def test_medications_before_the_doctor(api: Api) -> None:
+    """医師の行より前の薬に、その医師を付けない。"""
+    later = ["55,見本 次郎,内科,1", "201,2,後の錠,1,錠,1,,1,,,", "301,2,朝食後,7,日分,1,1,,1"]
+    [record] = records(api, encode([*simple(), *later]))
+    assert record["remarks"] == [{"kind": "doctor", "medications": ["後の錠"], "text": "見本 次郎（内科）"}]
+    assert record["warnings"] == []
+
+
 def test_older_versions(api: Api) -> None:
     """前の版の QR も、警告なしで同じに読む。新しい版だけを知らせる。"""
     [_, *lines] = simple()

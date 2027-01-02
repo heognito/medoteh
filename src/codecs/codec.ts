@@ -17,7 +17,7 @@ export type DecodedForm =
  * - `bad_value`: 日付、量、日数のどれかが読めず、空にした
  * - `missing_form`: 剤形がなく、内服とみなした
  * - `missing_unit`: 単位がない
- * - `kept_in_original`: 画面に出さず、原文にだけ残す項目がある（例: アレルギー歴）
+ * - `kept_in_original`: 画面に出さず、原文にだけ残す項目がある（例: アレルギー歴、同じ薬への 2 つ目の用法）
  */
 export type CodeWarning =
   "other_version" | "unreadable_text" | "bad_value" | "missing_form" | "missing_unit" | "kept_in_original";

@@ -136,7 +136,7 @@ def test_preview_codes(server: Server, image: str) -> None:
     assert family[0]["patient"]["name"] != visit[0]["patient"]["name"]
     assert set(unreadable[0]["warnings"]) == {"bad_value", "missing_form", "missing_unit", "kept_in_original"}
     # 分かれた QR は、1 枚では記録にならず、揃うと 1 件になる。
-    *parts, whole, usages, early = images[4:]
+    *parts, whole, usages, early, twice = images[4:]
     assert [read(part) for part in parts] == [[], [], []]
     [divided] = read(parts[2] + parts[0] + parts[1])
     assert len(divided["medications"]) == 4 and all(one["days"] == 14 for one in divided["medications"])
@@ -151,3 +151,7 @@ def test_preview_codes(server: Server, image: str) -> None:
     [partial] = read(early)
     assert [one["name"] for one in partial["medications"]] == ["見本錠Ｂ"]
     assert partial["warnings"] == ["kept_in_original"]
+    # 2 つ目の用法は一覧に出ず、そのことを知らせる。
+    [first_only] = read(twice)
+    assert [(one["usage"], one["days"]) for one in first_only["medications"]] == [("【分１ 朝食後服用】", 7)]
+    assert first_only["warnings"] == ["kept_in_original"]
